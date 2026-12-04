@@ -116,8 +116,10 @@ footer { color: var(--muted); font-size: 12px; margin-top: 32px; }
 .runbox[hidden] { display: none; }
 .steps { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--muted); }
 .steps li.done { color: var(--good); } .steps li.now { color: var(--ink); font-weight: 600; } .steps li.fail { color: var(--bad); font-weight: 600; }
-.tokbox { font-size: 13px; color: var(--ink-2); }
-.tokbox summary { cursor: pointer; color: var(--link); }
+.tokbox { font-size: 13px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-l); padding: 12px 16px; margin: 0 0 16px; }
+.tokbox[hidden] { display: none; }
+.tokbox h3 { font-size: 14px; margin: 0; color: var(--ink); }
+.btn.ghost.on { border-color: var(--good); color: var(--good); }
 .tokbox ol { margin: 8px 0; padding-left: 20px; }
 .tokrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tokrow input { flex: 1 1 260px; font: inherit; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--page); color: var(--ink); }
@@ -440,7 +442,7 @@ async function runOnline(text) {
   if (!toks.length) { box.hidden = false; box.innerHTML = '<span class="msg-err">請先輸入股票代號或名稱。</span>'; return; }
   if (!REPO) { box.hidden = false; box.innerHTML = '<span class="msg-err">這個網頁沒有設定 GitHub repo,無法線上執行。</span>'; return; }
   if (!GH.token) {
-    const t = document.getElementById("tokbox"); t.open = true; document.getElementById("tok").focus();
+    toggleToken(true);
     box.hidden = false; box.innerHTML = '<span class="msg-err">請先在下方設定 GitHub 權杖(只需設定一次)。</span>'; return;
   }
   // 能確定代號的送代號(例如「台積電」→ 2330.TW),其餘原樣送出,由 workflow 解析
@@ -458,7 +460,7 @@ async function runOnline(text) {
 
 function tokenPanel() {
   const has = !!GH.token;
-  return `<details class="tokbox" id="tokbox"${has ? "" : ""}><summary>${has ? "GitHub 權杖已設定(變更 / 清除)" : "設定 GitHub 權杖(線上執行診斷需要,只需設定一次)"}</summary>
+  return `<div class="tokbox" id="tokbox" hidden><h3>${has ? "GitHub 權杖已設定,可在這裡變更或清除" : "設定 GitHub 權杖(線上執行診斷需要,只需設定一次)"}</h3>
     <ol>
       <li>開啟 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → 建立 fine-grained 權杖</a>,有效期限依需要設定。</li>
       <li>Repository access 選 <b>Only select repositories</b>,只勾 <b>${esc(REPO || "這個 repo")}</b>。</li>
@@ -468,10 +470,24 @@ function tokenPanel() {
     <p>權杖只存在這個瀏覽器,只會送到 api.github.com 用來啟動「個股診斷」與讀取結果。共用電腦請用完按「清除」。</p>
     <div class="tokrow"><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub 權杖">
       <button class="btn ghost" type="button" id="toksave">儲存並測試</button><button class="btn ghost" type="button" id="tokclear">清除</button></div>
-    <div id="tokmsg"></div></details>`;
+    <div id="tokmsg"></div></div>`;
+}
+
+function tokLabel() {
+  const b = document.getElementById("tokbtn");
+  if (b) { b.textContent = GH.token ? "⚙ 權杖已設定" : "⚙ 權杖設定"; b.classList.toggle("on", !!GH.token); }
+}
+
+function toggleToken(open) {
+  const box = document.getElementById("tokbox"), b = document.getElementById("tokbtn");
+  box.hidden = open === undefined ? !box.hidden : !open;
+  b.setAttribute("aria-expanded", String(!box.hidden));
+  if (!box.hidden) document.getElementById("tok").focus();
 }
 
 function bindToken() {
+  document.getElementById("tokbtn").onclick = () => toggleToken();
+  tokLabel();
   const msg = document.getElementById("tokmsg");
   document.getElementById("toksave").onclick = async () => {
     const t = document.getElementById("tok").value.trim();
@@ -482,7 +498,7 @@ function bindToken() {
       await GH.api("/actions/workflows/diagnose.yml");
       document.getElementById("tok").value = "";
       msg.innerHTML = '<span class="msg-ok">✓ 權杖可以使用,已儲存在這個瀏覽器。</span>';
-      document.querySelector("#tokbox summary").textContent = "GitHub 權杖已設定(變更 / 清除)";
+      tokLabel();
     } catch (err) {
       GH.save(old);
       msg.innerHTML = `<span class="msg-err">✕ ${esc(err.message)},未儲存。</span>`;
@@ -490,7 +506,7 @@ function bindToken() {
   };
   document.getElementById("tokclear").onclick = () => {
     GH.save(""); msg.innerHTML = '<span class="msg-ok">已清除。</span>';
-    document.querySelector("#tokbox summary").textContent = "設定 GitHub 權杖(線上執行診斷需要,只需設定一次)";
+    tokLabel();
   };
 }
 
@@ -500,7 +516,7 @@ function renderDiag(q = "") {
     <section><h2>個股診斷</h2>
       <form class="diag-form" id="df"><input id="dq" type="search" value="${esc(q)}" placeholder="輸入股票代號或公司名稱,例如:2330 聯發科 AAPL 輝達" aria-label="股票代號或公司名稱">
         <button class="btn" type="submit">診斷</button>
-        ${REPO ? '<button class="btn ghost" type="button" id="runbtn" title="用 GitHub Actions 抓最新資料重新診斷">線上執行診斷</button>' : ""}</form>
+        ${REPO ? '<button class="btn ghost" type="button" id="runbtn" title="用 GitHub Actions 抓最新資料重新診斷">線上執行診斷</button><button class="btn ghost" type="button" id="tokbtn" aria-controls="tokbox" aria-expanded="false" title="設定啟動線上診斷用的 GitHub 權杖">⚙ 權杖設定</button>' : ""}</form>
       <p class="hint">可一次輸入多檔(以空白或逗號分隔)。「診斷」立即顯示已有的結果(每日選股範圍內與診斷過的股票);「線上執行診斷」用 GitHub Actions 抓最新資料重新評分,約 2–3 分鐘,任何台股或美股都可以。</p>
       ${REPO ? tokenPanel() : ""}
       <div class="runbox" id="runbox" hidden aria-live="polite"></div>
