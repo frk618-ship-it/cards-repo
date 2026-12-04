@@ -1,6 +1,6 @@
 name: 台股美股績優選股
 # 週一至週五美股收盤後(台灣時間隔天早上 06:41)抓 Yahoo Finance 日 K 與財務資料,
-# 依技術指標與財務指標評分選出台股、美股精選股,commit 報告(reports/stocks/)並重新發布 GitHub Pages(/stocks/)。
+# 依技術指標與財務指標評分選出台股、美股精選股,commit 報告(reports/stocks/)並重新發布 GitHub Pages。
 # 設定了 ANTHROPIC_API_KEY 時,另由 Claude 撰寫市場總結與每檔精選股的點評。
 # 手動執行:Actions 頁面選「台股美股績優選股」→ Run workflow。
 
