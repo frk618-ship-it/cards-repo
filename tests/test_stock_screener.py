@@ -171,3 +171,30 @@ def test_commentary_uses_structured_output():
 
     out = write_commentary([m], model="test-model", client=Client())
     assert out == {"model": "test-model", "markets": {"x": "摘要"}, "picks": {"GOOD": "強勢"}}
+
+
+def test_incomplete_fundamentals_are_refetched_and_never_replace_good_data(tmp_path):
+    from stock_screener.data import load_fundamentals
+
+    quote_only = {"longName": "TSMC", "trailingPE": 23, "marketCap": 1e13}
+
+    class Flaky:
+        def __init__(self, answers):
+            self.answers, self.calls = answers, []
+
+        def history(self, symbols, period):
+            return {}
+
+        def info(self, symbol):
+            self.calls.append(symbol)
+            return self.answers.pop(0)
+
+    cache = tmp_path / "f.json"
+    src = Flaky([quote_only, GOOD_INFO, quote_only])
+    assert load_fundamentals(["2330.TW"], src, cache, 3, date(2026, 12, 4)) == {"2330.TW": quote_only}
+    # incomplete entry is not "fresh": refetched the same day, and the complete answer replaces it
+    assert load_fundamentals(["2330.TW"], src, cache, 3, date(2026, 12, 4))["2330.TW"] == GOOD_INFO
+    assert len(src.calls) == 2
+    # once stale, a quote-only answer must not overwrite the complete cached data
+    assert load_fundamentals(["2330.TW"], src, cache, 3, date(2026, 12, 9))["2330.TW"] == GOOD_INFO
+    assert json.loads(cache.read_text(encoding="utf-8"))["2330.TW"]["fetched"] == "2026-12-04"
