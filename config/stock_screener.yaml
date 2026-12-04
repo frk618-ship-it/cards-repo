@@ -11,6 +11,8 @@ weights:                  # 綜合分數 = 技術面 × technical + 財務面 ×
   fundamental: 0.55
 history: 2y               # 抓多久的日 K(計算 MA240 / 52 週高低需要至少 1 年)
 fundamentals_max_age_days: 3   # 財務資料快取天數(財報一季才更新一次,不必每天抓)
+# 即時診斷網站(app.py 部署到 Streamlit Community Cloud 後的網址);網頁「個股診斷」分頁的「⚡ 即時診斷」按鈕會連到這裡,留空則不顯示
+diagnose_app_url: https://stock-screener.streamlit.app
 
 # 必要條件:任一項不符合即淘汰(值缺漏時不淘汰,只在報告中標示)
 filters:

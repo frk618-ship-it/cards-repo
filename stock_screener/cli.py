@@ -160,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("-o", "--out", default="site/stocks")
     s.add_argument("--data-dir", default="data/stock_screener")
     s.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""),
-                   help="GitHub repo(owner/name),網頁上的「執行個股診斷」連結用")
+                   help="GitHub repo(owner/name)")
 
     e = sub.add_parser("explain", help="顯示單一股票在最近一次結果中的評分細節")
     e.add_argument("symbol")
@@ -183,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
         store = load_store(Path(args.input) / "diagnoses.json")
         tw_list = load_tw_list(Path(args.data_dir) / "tw_stocks.json", None)
         cfg = load_config(args.config)
-        page = write_site(snap, Path(args.out), Path(args.input), store, tw_list, args.repo, cfg.us_aliases)
+        page = write_site(snap, Path(args.out), Path(args.input), store, tw_list, args.repo, cfg.us_aliases, cfg.app_url)
         print(f"網頁:{page}" + ("" if snap else "(尚無選股結果,輸出佔位頁)"))
         return 0
     if args.command == "explain":
@@ -232,7 +232,8 @@ def _run(p, args) -> int:
     if args.site:
         from .page import write_site
 
-        write_site(snap, Path(args.site), out, store, src.tw_list, os.environ.get("GITHUB_REPOSITORY", ""), cfg.us_aliases)
+        write_site(snap, Path(args.site), out, store, src.tw_list, os.environ.get("GITHUB_REPOSITORY", ""), cfg.us_aliases,
+                   cfg.app_url)
     _summary(snap)
     print(f"\n報告:{md}\n資料:{js}")
     return 0 if any(any(r["score"] is not None for r in m["rows"]) for m in snap["markets"]) else 1

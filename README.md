@@ -65,14 +65,21 @@ reports/stocks/YYYY-MM-DD.md / .json、GitHub Pages
 
 每檔會列出綜合與各面向分數、勝過選股範圍內多少比例的股票、最多 5 項優勢與弱點(附原始數值),以及技術與籌碼訊號。
 
-三種用法:
+四種用法:
 
-1. **網頁**「個股診斷」分頁:
-   - 「診斷」:每日選股範圍內與診斷過的股票立即顯示結果。網址可分享,例如 `…/#diag=2330 AAPL`。
-   - 「線上執行診斷」:直接在網頁上啟動下面的 GitHub Actions「個股診斷」,顯示進度(已送出 → 排隊中 → 執行中 → 完成),完成後結果自動出現在頁面上(約 2–3 分鐘),任何台股或美股都可以;重新整理頁面也會接續追蹤。
-   - 第一次使用要設定 GitHub 權杖(靜態網頁只能透過 GitHub API 啟動 workflow):到 GitHub 建立 **fine-grained 權杖**,Repository access 只選這個 repo,Permissions 只開 **Actions: Read and write**,按頁面上「線上執行診斷」旁的「⚙ 權杖設定」按鈕,貼上並儲存。權杖只存在該瀏覽器的 localStorage,只會送到 `api.github.com`;共用電腦用完請按「清除」。沒有權杖的訪客仍可用「診斷」查看既有結果。
-2. **GitHub Actions**:Actions →「個股診斷」→ Run workflow,在「股票」欄輸入代號或名稱。結果會顯示在該次執行的 Summary,並存進 `reports/stocks/diagnoses.json`、重新發布網頁;之後每天的選股排程也會自動更新這些股票的診斷。
-3. **命令列**:`python -m stock_screener diagnose 2330 聯發科 AAPL 輝達`(加 `--save` 存進網頁用的診斷紀錄,`--json` 輸出 JSON)。
+1. **即時診斷網站**(給一般使用者,不需要 GitHub 帳號或任何設定):打開網址、輸入代號或名稱、按「🔍 開始診斷」,約 10–20 秒出結果,任何台股或美股都可以。網址可直接帶股票分享,例如 `https://stock-screener.streamlit.app/?q=台積電 AAPL`。程式是 repo 根目錄的 `app.py`(Streamlit),部署方式見下方〈部署即時診斷網站〉。
+2. **網頁**「個股診斷」分頁:「診斷」立即顯示每日選股範圍內與診斷過的股票;「⚡ 即時診斷」按鈕與每張卡片的「用最新資料重新診斷」會連到上面的即時診斷網站(網址設定在 `config/stock_screener.yaml` 的 `diagnose_app_url`)。網址可分享,例如 `…/#diag=2330 AAPL`。
+3. **GitHub Actions**(管理者):Actions →「個股診斷」→ Run workflow,在「股票」欄輸入代號或名稱。結果會顯示在該次執行的 Summary,並存進 `reports/stocks/diagnoses.json`、重新發布網頁;之後每天的選股排程也會自動更新這些股票的診斷。
+4. **命令列**:`python -m stock_screener diagnose 2330 聯發科 AAPL 輝達`(加 `--save` 存進網頁用的診斷紀錄,`--json` 輸出 JSON)。
+
+### 部署即時診斷網站(一次性,免費)
+
+1. 到 [share.streamlit.io](https://share.streamlit.io) 用 GitHub 登入,按 **Create app** →「Deploy a public app from GitHub」。
+2. Repository 選 `frk618-ship-it/stock-screener`,Branch `main`,Main file path `app.py`。
+3. App URL 填 `stock-screener`(得到 `https://stock-screener.streamlit.app`;若被占用,改用其他名稱並同步修改 `diagnose_app_url`)。
+4. Advanced settings → Python 3.12;Secrets 可選填 `FINMIND_TOKEN = "…"`(提高台股籌碼資料的請求上限)。按 Deploy。
+
+之後 push 到 main 會自動更新。同一檔股票的結果快取 1 小時。本機測試:`streamlit run app.py`。
 
 ## 使用方式
 

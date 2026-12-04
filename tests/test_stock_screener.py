@@ -150,7 +150,9 @@ def test_run_pipeline_picks_and_reports(tmp_path):
                       {"輝達": "NVDA"}).read_text(encoding="utf-8")
     assert '"picks": ["GOOD"]' in page and "/*__" not in page
     assert '["2330", "台積電", "twse"]' in page and 'const REPO = "me/repo"' in page
-    assert 'id="runbtn"' in page and "/actions/workflows/diagnose.yml/dispatches" in page   # 線上執行診斷按鈕
+    assert 'const APP = ""' in page and "github_pat" not in page
+    linked = write_site(snap, tmp_path / "linked", app_url="https://x.streamlit.app").read_text(encoding="utf-8")
+    assert 'const APP = "https://x.streamlit.app"' in linked
     empty = write_site(None, tmp_path / "empty").read_text(encoding="utf-8")
     assert "const DATA = null" in empty
 
