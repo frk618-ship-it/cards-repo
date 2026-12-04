@@ -25,7 +25,7 @@ def build_snapshot(markets: list[dict], cfg, run_date: str, commentary: dict | N
         "date": run_date,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "settings": {"top_n": cfg.top_n, "min_score": cfg.min_score,
-                     "weights": {"technical": cfg.w_technical, "fundamental": cfg.w_fundamental},
+                     "weights": {k: m.weights for k, m in cfg.markets.items()},
                      "filters": cfg.filters},
         "markets": markets,
         "commentary": commentary,
@@ -40,6 +40,13 @@ def _pct_plain(v, digits: int = 1) -> str:
     return "—" if v is None else f"{v * 100:.{digits}f}%"
 
 
+SECTION = {"technical": "技術面", "fundamental": "財務面", "chip": "籌碼面"}
+
+
+def _lots(v) -> str:
+    return "—" if v is None else f"{v:+,.0f} 張"
+
+
 def _num(v, digits: int = 1) -> str:
     return "—" if v is None else f"{v:,.{digits}f}"
 
@@ -50,13 +57,15 @@ def render_markdown(snap: dict) -> str:
     lines = [
         f"# 台股 / 美股績優股精選 {snap['date']}",
         "",
-        f"綜合分數 = 技術面 × {s['weights']['technical']:g} + 財務面 × {s['weights']['fundamental']:g};"
         f"須通過必要條件且綜合分數 ≥ {s['min_score']:g},每個市場取前 {s['top_n']} 檔。",
         "",
     ]
     for m in snap["markets"]:
         rows = {r["symbol"]: r for r in m["rows"]}
-        lines += [f"## {m['name']}", ""]
+        w = m.get("weights") or {}
+        has_chip = w.get("chip", 0) > 0
+        lines += [f"## {m['name']}", "",
+                  "綜合分數 = " + " + ".join(f"{SECTION[k]} × {v:g}" for k, v in w.items() if v > 0), ""]
         if m.get("benchmark_ret_3m") is not None:
             lines += [f"大盤({m['benchmark']})近 3 個月 {_pct(m['benchmark_ret_3m'])}", ""]
         if (c.get("markets") or {}).get(m["key"]):
@@ -64,18 +73,24 @@ def render_markdown(snap: dict) -> str:
         if not m["picks"]:
             lines += ["本次沒有股票同時通過必要條件與分數門檻。", ""]
         else:
+            chip_h = (" 籌碼 | 外資 20 日 | 投信 20 日 |", "---:|---:|---:|") if has_chip else ("", "")
             lines += [
-                "| # | 代號 | 名稱 | 綜合 | 技術 | 財務 | 股價 | 6 個月 | ROE | 營收年增 | 本益比 | 殖利率 | 訊號 |",
-                "|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+                f"| # | 代號 | 名稱 | 綜合 | 技術 | 財務 |{chip_h[0]} 股價 | 6 個月 | ROE | 營收年增 | 本益比 | 殖利率 | 訊號 |",
+                f"|---:|---|---|---:|---:|---:|{chip_h[1]}---:|---:|---:|---:|---:|---:|---|",
             ]
             for i, sym in enumerate(m["picks"], 1):
                 r = rows[sym]
                 t, f = r["technical"]["metrics"], r["fundamental"]["metrics"]
+                ch = r.get("chip") or {}
+                cm = ch.get("metrics") or {}
+                chip_c = (f" {_num(ch.get('score'))} | {_lots(cm.get('foreign_net_lots'))} | {_lots(cm.get('trust_net_lots'))} |"
+                          if has_chip else "")
+                sig = r["technical"]["signals"] + ch.get("signals", [])
                 lines.append(
                     f"| {i} | {sym} | {r['name']} | **{_num(r['score'])}** | {_num(r['technical']['score'])} | "
-                    f"{_num(r['fundamental']['score'])} | {_num(t.get('price'), 2)} | {_pct(t.get('ret_6m'))} | "
+                    f"{_num(r['fundamental']['score'])} |{chip_c} {_num(t.get('price'), 2)} | {_pct(t.get('ret_6m'))} | "
                     f"{_pct_plain(f.get('roe'))} | {_pct(f.get('revenue_growth'))} | {_num(f.get('pe'))} | "
-                    f"{_pct_plain(f.get('dividend_yield'), 2)} | {'、'.join(r['technical']['signals']) or '—'} |"
+                    f"{_pct_plain(f.get('dividend_yield'), 2)} | {'、'.join(sig) or '—'} |"
                 )
             lines.append("")
             notes = [(sym, (c.get("picks") or {}).get(sym)) for sym in m["picks"]]

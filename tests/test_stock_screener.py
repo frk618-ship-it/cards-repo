@@ -118,13 +118,14 @@ def fake_config():
 
 
 def test_run_pipeline_picks_and_reports(tmp_path):
-    from stock_screener.cli import run_screen
+    from stock_screener.cli import Sources, run_screen
     from stock_screener.page import write_site
     from stock_screener.report import build_snapshot, render_markdown, write_reports
 
-    cfg, src = fake_config(), FakeSource()
+    cfg, fake = fake_config(), FakeSource()
+    src = Sources(fake)
     cache = tmp_path / "data" / "fundamentals.json"
-    [m] = run_screen(cfg, src, ["x"], cache, date(2026, 12, 4))
+    [m], _ = run_screen(cfg, src, ["x"], cache, date(2026, 12, 4))
     rows = {r["symbol"]: r for r in m["rows"]}
     assert m["picks"] == ["GOOD"]
     assert rows["GOOD"]["rank"] == 1 and rows["GOOD"]["pick"]
@@ -133,19 +134,22 @@ def test_run_pipeline_picks_and_reports(tmp_path):
     assert rows["GONE"]["score"] is None and "財務資料不足" in rows["GONE"]["excluded"]
 
     # fundamentals cache: fresh entries are not refetched, stale ones are
-    calls = len(src.info_calls)
+    calls = len(fake.info_calls)
     run_screen(cfg, src, ["x"], cache, date(2026, 12, 5))
-    assert len(src.info_calls) == calls + 1               # only GONE (never cached) is retried
+    assert len(fake.info_calls) == calls + 1               # only GONE (never cached) is retried
     run_screen(cfg, src, ["x"], cache, date(2026, 12, 9))
-    assert len(src.info_calls) == calls + 1 + 4
+    assert len(fake.info_calls) == calls + 1 + 4
+    assert rows["GOOD"]["diagnosis"]["level"] == "績優股" and rows["BAD"]["diagnosis"]["level"] == "不符合"
 
     snap = build_snapshot([m], cfg, "2026-12-04", {"model": "m", "markets": {"x": "整體偏多"}, "picks": {"GOOD": "獲利強"}})
     js, md = write_reports(snap, tmp_path / "reports")
     assert json.loads(js.read_text(encoding="utf-8"))["markets"][0]["picks"] == ["GOOD"]
     text = render_markdown(snap)
     assert "| 1 | GOOD | 好公司 |" in text and "獲利強" in text and "整體偏多" in text and "壞公司" in text
-    page = write_site(snap, tmp_path / "site" / "stocks", tmp_path / "reports").read_text(encoding="utf-8")
-    assert '"picks": ["GOOD"]' in page and "/*__DATA__*/null" not in page
+    page = write_site(snap, tmp_path / "site" / "stocks", tmp_path / "reports", {}, TW_LIST, "me/repo",
+                      {"輝達": "NVDA"}).read_text(encoding="utf-8")
+    assert '"picks": ["GOOD"]' in page and "/*__" not in page
+    assert '["2330", "台積電", "twse"]' in page and 'const REPO = "me/repo"' in page
     empty = write_site(None, tmp_path / "empty").read_text(encoding="utf-8")
     assert "const DATA = null" in empty
 
@@ -154,7 +158,9 @@ def test_commentary_uses_structured_output():
     from stock_screener.commentary import Commentary, MarketView, PickComment, write_commentary
 
     cfg = fake_config()
-    [m] = __import__("stock_screener.cli", fromlist=["run_screen"]).run_screen(cfg, FakeSource(), ["x"], None, date(2026, 12, 4))
+    from stock_screener.cli import Sources, run_screen
+
+    [m], _ = run_screen(cfg, Sources(FakeSource()), ["x"], None, date(2026, 12, 4))
 
     class Resp:
         stop_reason = "end_turn"
@@ -198,3 +204,173 @@ def test_incomplete_fundamentals_are_refetched_and_never_replace_good_data(tmp_p
     # once stale, a quote-only answer must not overwrite the complete cached data
     assert load_fundamentals(["2330.TW"], src, cache, 3, date(2026, 12, 9))["2330.TW"] == GOOD_INFO
     assert json.loads(cache.read_text(encoding="utf-8"))["2330.TW"]["fetched"] == "2026-12-04"
+
+
+
+# ---------------------------------------------------------------- 籌碼
+
+def inst_rows(days, foreign, trust, dealer=0):
+    out = []
+    for d in days:
+        for name, net in (("Foreign_Investor", foreign), ("Investment_Trust", trust), ("Dealer_self", dealer)):
+            out.append({"date": d, "name": name, "buy": max(net, 0), "sell": max(-net, 0)})
+    return out
+
+
+DAYS = [d.strftime("%Y-%m-%d") for d in pd.bdate_range("2026-11-02", periods=25)]
+
+
+def test_chip_scores_institutional_buying():
+    from stock_screener.chips import chip, daily_flows
+
+    spec = load_config(ROOT / "config" / "stock_screener.yaml").markets["tw"].chip
+    vol = pd.Series([1_000_000.0] * 25)
+    buying = {"inst": inst_rows(DAYS, 80_000, 30_000),
+              "margin": [{"date": d, "MarginPurchaseTodayBalance": 1000 - i * 5} for i, d in enumerate(DAYS)],
+              "holding": [{"date": d, "ForeignInvestmentSharesRatio": 40 + i * 0.1} for i, d in enumerate(DAYS)]}
+    selling = {"inst": inst_rows(DAYS, -80_000, -10_000),
+               "margin": [{"date": d, "MarginPurchaseTodayBalance": 1000 + i * 20} for i, d in enumerate(DAYS)],
+               "holding": [{"date": d, "ForeignInvestmentSharesRatio": 40 - i * 0.1} for i, d in enumerate(DAYS)]}
+    good, bad = chip(buying, vol, spec), chip(selling, vol, spec)
+    assert good["score"] == 100.0 and bad["score"] == 0.0
+    m = good["metrics"]
+    assert m["foreign_net"] == pytest.approx(0.08) and m["foreign_net_lots"] == 1600   # 20 日 × 80 張
+    assert m["inst_buy_days"] == 10 and m["foreign_holding"] == pytest.approx(2.0)
+    assert m["margin_change"] == pytest.approx(880 / 980 - 1)
+    assert "外資連買 20 日" in good["signals"] and "土洋同買" in good["signals"]
+    assert "外資大賣" in bad["signals"] and "融資大增" in bad["signals"]
+    assert chip(None, vol, spec)["score"] is None
+    flows = daily_flows(inst_rows(DAYS[:2], 1000, -500, 200))
+    assert list(flows["total"]) == [700.0, 700.0]
+
+
+def test_chip_rate_limit_stops_requests():
+    from stock_screener.chips import FinMindSource, load_chips
+
+    calls = []
+
+    def fetch(url, token):
+        calls.append(url)
+        return {"status": 402, "msg": "Requests reach the upper limit."}
+
+    src = FinMindSource(token="", fetch=fetch, pause=0)
+    assert load_chips(["2330.TW", "2454.TW", "2317.TW"], src, date(2026, 12, 4), workers=1) == {}
+    assert len(calls) == 1                       # 達上限後不再送出請求
+
+
+def test_chip_dropped_for_whole_market_when_coverage_is_low():
+    cfg = parse_config({**load_config.__globals__["yaml"].safe_load((ROOT / "config" / "stock_screener.yaml").read_text(encoding="utf-8"))})
+    tw = cfg.markets["tw"]
+    tw.stocks = {"A.TW": "甲", "B.TW": "乙"}
+    prices = {"A.TW": bars(UPTREND), "B.TW": bars(UPTREND), "^TWII": bars(FLAT)}
+    infos = {"A.TW": GOOD_INFO, "B.TW": GOOD_INFO}
+    chips = {"A.TW": {"inst": inst_rows(DAYS, 80_000, 30_000), "margin": [], "holding": []}}
+    res = screen_market(tw, prices, infos, cfg, chips)
+    assert "籌碼資料只取得 1 / 2 檔" in res["chip_note"] and not any("chip" in r for r in res["rows"])
+    full = screen_market(tw, prices, infos, cfg, {**chips, "B.TW": chips["A.TW"]})
+    assert full["chip_note"] == "" and all(r["chip"]["score"] is not None for r in full["rows"])
+    from stock_screener.report import build_snapshot, render_markdown
+
+    md = render_markdown(build_snapshot([full], cfg, "2026-12-04", {"model": "m", "markets": {}, "picks": {"A.TW": "法人買超"}}))
+    from stock_screener.cli import _score_extra
+
+    data = (prices, infos, {"C.TW": chips["A.TW"]}, {})
+    cfg.markets["tw"] = tw
+    prices["C.TW"], infos["C.TW"] = bars(UPTREND), GOOD_INFO
+    assert "chip" not in _score_extra(cfg, "tw", {"C.TW": "丙"}, data, res)[0]          # 參考結果沒計籌碼
+    assert _score_extra(cfg, "tw", {"C.TW": "丙"}, data, full)[0]["chip"]["score"] == 100.0
+    assert "| 籌碼 | 外資 20 日 | 投信 20 日 |" in md and "+1,600 張" in md and "法人買超" in md
+
+
+# ---------------------------------------------------------------- 名稱 / 代號
+
+TW_LIST = [["2308", "台達電", "twse", "電子零組件業"], ["1309", "台達化", "twse", "塑膠工業"],
+           ["2330", "台積電", "twse", "半導體業"], ["5274", "信驊", "tpex", "半導體業"],
+           ["2454", "聯發科", "twse", "半導體業"]]
+
+
+def test_resolver_codes_names_and_us():
+    from stock_screener.resolve import Resolver, parse_queries
+
+    def search(q):
+        return {"microsoft": [{"symbol": "MSFT", "quoteType": "EQUITY", "shortname": "Microsoft"}],
+                "AAPL": [{"symbol": "AAPL", "quoteType": "EQUITY", "shortname": "Apple Inc."}]}.get(q, [])
+
+    r = Resolver(TW_LIST, {"輝達": "NVDA"}, search=search, known={"2308.TW": "台達電"})
+    assert parse_queries("2330, 聯發科、AAPL  輝達;(5274)") == ["2330", "聯發科", "AAPL", "輝達", "5274"]
+    assert (r.resolve("2330").symbol, r.resolve("2330").market) == ("2330.TW", "tw")
+    assert r.resolve("5274").symbol == "5274.TWO" and r.resolve("信驊").symbol == "5274.TWO"
+    assert r.resolve("臺積電").symbol == "2330.TW"
+    t = r.resolve("台達")
+    assert t.symbol == "2308.TW" and "台達化" in t.note           # 選股範圍內的股票優先
+    assert r.resolve("輝達").symbol == "NVDA" and r.resolve("輝達").market == "us"
+    assert r.resolve("microsoft").symbol == "MSFT" and r.resolve("aapl").symbol == "AAPL"
+    assert r.resolve("brk.b").symbol == "BRK-B"
+    assert r.resolve("9999").error and r.resolve("不存在").error
+
+
+def test_tw_list_cache(tmp_path):
+    from stock_screener.resolve import load_tw_list
+
+    rows = [{"stock_id": "2330", "stock_name": "台積電", "type": "twse", "industry_category": "電子工業"},
+            {"stock_id": "2330", "stock_name": "台積電", "type": "twse", "industry_category": "半導體業"},
+            {"stock_id": "7777", "stock_name": "興櫃股", "type": "emerging", "industry_category": ""}]
+    cache = tmp_path / "tw.json"
+    assert load_tw_list(cache, lambda: rows, date(2026, 12, 4)) == [["2330", "台積電", "twse", "半導體業"]]
+    assert load_tw_list(cache, lambda: 1 / 0, date(2026, 12, 6)) == [["2330", "台積電", "twse", "半導體業"]]  # 快取未過期
+    assert load_tw_list(cache, lambda: 1 / 0, date(2026, 12, 20))[0][0] == "2330"   # 更新失敗時沿用舊清單
+
+
+# ---------------------------------------------------------------- 個股診斷
+
+def test_diagnose_outside_universe_and_store(tmp_path):
+    from stock_screener.cli import Sources, diagnose_symbols, run_screen, _store_rows
+    from stock_screener.diagnose import load_store, save_store
+
+    class Src(FakeSource):
+        def history(self, symbols, period):
+            out = super().history([s for s in symbols if s != "EXTRA"], period)
+            if "EXTRA" in symbols:
+                out["EXTRA"] = bars(UPTREND)
+            return out
+
+        def info(self, symbol):
+            return GOOD_INFO if symbol == "EXTRA" else super().info(symbol)
+
+    cfg = fake_config()
+    src = Sources(Src())
+    markets, _ = run_screen(cfg, src, ["x"], None, date(2026, 12, 4))
+    snap = {"date": "2026-12-04", "markets": markets}
+    rows = diagnose_symbols(cfg, src, {"x": {"EXTRA": "額外", "BAD": "壞公司"}}, None, date(2026, 12, 4), snap)["x"]
+    by = {r["symbol"]: r for r in rows}
+    d = by["EXTRA"]["diagnosis"]
+    assert d["level"] == "績優股" and d["percentile"] == 33 and "rank" not in by["EXTRA"]
+    assert {x["label"] for x in d["strengths"]} >= {"ROE", "營業利益率"}
+    assert by["BAD"] is next(r for r in markets[0]["rows"] if r["symbol"] == "BAD")   # 選股範圍內:直接沿用
+    assert by["BAD"]["diagnosis"]["level"] == "不符合" and "負債比過高" in by["BAD"]["diagnosis"]["summary"]
+
+    store = {}
+    _store_rows(store, {"x": rows}, "2026-12-04", {"EXTRA"}, "2026-12-04T10:00:00+08:00")
+    save_store(tmp_path / "d.json", store)
+    loaded = load_store(tmp_path / "d.json")
+    assert loaded["EXTRA"]["requested"] == "2026-12-04T10:00:00+08:00" and loaded["BAD"]["market"] == "x"
+
+    # 每日選股時順便更新診斷過、但不在選股範圍內的股票(不影響排名)
+    m2, extra_rows = run_screen(cfg, src, ["x"], None, date(2026, 12, 5), {"x": {"EXTRA": "額外"}})
+    assert [r["symbol"] for r in extra_rows["x"]] == ["EXTRA"] and len(m2[0]["rows"]) == 4
+
+
+def test_diagnosis_levels():
+    from stock_screener.diagnose import diagnose_row
+
+    cfg = fake_config()
+    market = {"name": "測試", "rows": [{"symbol": s, "score": v} for s, v in (("A", 40), ("B", 55), ("C", 80))]}
+    row = lambda score, excluded=(): {"symbol": "Z", "score": score, "excluded": list(excluded),  # noqa: E731
+                                      "technical": {"score": score, "parts": {}, "metrics": {}},
+                                      "fundamental": {"score": score, "parts": {}, "metrics": {}}}
+    assert diagnose_row(row(70), market, cfg, {})["level"] == "績優股"
+    assert diagnose_row(row(70), market, cfg, {})["percentile"] == 67
+    assert diagnose_row(row(70, ["負債比過高"]), market, cfg, {})["level"] == "觀察"
+    assert diagnose_row(row(52), market, cfg, {})["level"] == "觀察"
+    assert diagnose_row(row(30), market, cfg, {})["level"] == "不符合"
+    assert diagnose_row(row(None), market, cfg, {})["level"] == "資料不足"

@@ -17,9 +17,10 @@ log = logging.getLogger(__name__)
 DEFAULT_MODEL = "claude-opus-5-5"
 
 SYSTEM = """你是資深的股票研究員,為台灣讀者用繁體中文撰寫選股評論。
-輸入是規則式選股器的結果:每檔股票有綜合分數、技術面分數與財務面分數,以及原始指標
+輸入是規則式選股器的結果:每檔股票有綜合分數、技術面分數與財務面分數(台股另有籌碼面分數),以及原始指標
 (報酬率、均線、RSI、KD、MACD、ROE、毛利率、營益率、營收/盈餘年增率、本益比、殖利率、負債比等;
-比率以小數表示,例如 0.25 = 25%;debt_to_equity 單位為 %)。
+比率以小數表示,例如 0.25 = 25%;debt_to_equity 單位為 %;籌碼的 *_lots 為 20 日買賣超張數,
+inst_buy_days 為近 10 日法人買超天數,margin_change 為融資餘額變化率)。
 
 規則:
 - 只根據輸入的數據評論,不要編造新聞、目標價、法人動向或數據中沒有的事實。
@@ -52,9 +53,11 @@ def _brief(row: dict) -> dict:
     return {
         "symbol": row["symbol"], "name": row["name"], "sector": row["sector"], "industry": row["industry"],
         "score": row["score"], "technical_score": t["score"], "fundamental_score": f["score"],
-        "signals": t["signals"],
+        "signals": t["signals"] + (row.get("chip") or {}).get("signals", []),
         "technical": {k: rnd(t["metrics"].get(k)) for k in keep_t},
         "fundamental": {k: rnd(f["metrics"].get(k)) for k in keep_f},
+        **({"chip_score": row["chip"]["score"],
+            "chip": {k: rnd(v) for k, v in (row["chip"].get("metrics") or {}).items()}} if row.get("chip") else {}),
     }
 
 
