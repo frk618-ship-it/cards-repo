@@ -1458,6 +1458,37 @@
    "trailingAnnualDividendYield": 0.008192857
   }
  },
+ "3663.TWO": {
+  "fetched": "2026-12-04",
+  "info": {
+   "longName": "ThinTech Materials Technology Co., Ltd.",
+   "shortName": "THINTECH MATERIALS TECHN CO LTD",
+   "sector": "Industrials",
+   "industry": "Metal Fabrication",
+   "currency": "TWD",
+   "financialCurrency": "TWD",
+   "currentPrice": 44.45,
+   "regularMarketPrice": 44.45,
+   "previousClose": 46.15,
+   "marketCap": 4822558208,
+   "trailingPE": 123.47222,
+   "forwardPE": 94.57447,
+   "trailingEps": 0.36,
+   "priceToBook": 1.5105689,
+   "returnOnEquity": 0.01385,
+   "returnOnAssets": 0.00847,
+   "operatingMargins": 0.0094800005,
+   "grossMargins": 0.04123,
+   "profitMargins": 0.00527,
+   "revenueGrowth": 0.197,
+   "debtToEquity": 20.133,
+   "currentRatio": 2.718,
+   "freeCashflow": -438185888,
+   "dividendRate": 0.4,
+   "trailingAnnualDividendRate": 0.0,
+   "trailingAnnualDividendYield": 0.0
+  }
+ },
  "3711.TW": {
   "fetched": "2026-12-04",
   "info": {

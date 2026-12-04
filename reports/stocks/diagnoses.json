@@ -207,5 +207,218 @@
     ]
    }
   }
+ },
+ "3663.TWO": {
+  "date": "2026-12-04",
+  "market": "tw",
+  "requested": "2026-12-04T23:13:10+08:00",
+  "row": {
+   "symbol": "3663.TWO",
+   "name": "鑫科",
+   "long_name": "ThinTech Materials Technology Co., Ltd.",
+   "sector": "Industrials",
+   "industry": "其他電子類",
+   "technical": {
+    "bars": 486,
+    "metrics": {
+     "price": 44.45,
+     "change_1d": -0.0368,
+     "ret_1m": -0.0522,
+     "ret_3m": -0.2899,
+     "ret_6m": -0.4702,
+     "rel_3m": -0.1625,
+     "ma20": 43.8175,
+     "ma60": 55.1633,
+     "ma120": 62.06,
+     "ma240": 64.241,
+     "rsi": 45.7004,
+     "k": 78.5465,
+     "d": 68.0885,
+     "macd_hist": 1.1291,
+     "off_52w_high": 0.5261,
+     "vol_ratio": 0.3973,
+     "avg_turnover": 14277482.7387
+    },
+    "parts": {
+     "trend": 0.25,
+     "momentum": 0.0,
+     "rel_strength": 0.0,
+     "rsi": 0.628,
+     "macd": 1.0,
+     "kd": 1.0,
+     "high_52w": 0.0,
+     "volume": 0.0
+    },
+    "signals": [
+     "跌破季線",
+     "MACD 黃金交叉"
+    ],
+    "score": 28.2,
+    "coverage": 1.0
+   },
+   "fundamental": {
+    "metrics": {
+     "roe": 0.0138,
+     "operating_margin": 0.0095,
+     "gross_margin": 0.0412,
+     "revenue_growth": 0.197,
+     "earnings_growth": null,
+     "debt_to_equity": 20.133,
+     "current_ratio": 2.718,
+     "fcf_yield": -0.0909,
+     "pe": 123.4722,
+     "peg": null,
+     "dividend_yield": 0.009,
+     "eps": 0.36,
+     "pb": 1.5106,
+     "market_cap": 4822558208.0
+    },
+    "parts": {
+     "roe": 0.0,
+     "operating_margin": 0.0,
+     "gross_margin": 0.0,
+     "revenue_growth": 0.823,
+     "earnings_growth": null,
+     "debt_to_equity": 1.0,
+     "current_ratio": 1.0,
+     "fcf_yield": 0.0,
+     "pe": 0.0,
+     "peg": null,
+     "dividend_yield": 0.0
+    },
+    "score": 26.0,
+    "coverage": 0.82,
+    "sector": "Industrials",
+    "industry": "Metal Fabrication",
+    "financial": false
+   },
+   "chip": {
+    "metrics": {
+     "foreign_net_lots": 582,
+     "trust_net_lots": 0,
+     "dealer_net_lots": -5,
+     "foreign_net": 0.0884,
+     "trust_net": 0.0,
+     "inst_buy_days": 7,
+     "foreign_streak": 0,
+     "trust_streak": 0,
+     "days": 20,
+     "foreign_holding": 0.68,
+     "foreign_holding_pct": 6.27,
+     "margin_balance_lots": 1746,
+     "margin_change": -0.2359
+    },
+    "parts": {
+     "foreign_net": 1.0,
+     "trust_net": 0.25,
+     "inst_buy_days": 1.0,
+     "foreign_holding": 0.84,
+     "margin_change": 1.0
+    },
+    "signals": [],
+    "score": 81.6,
+    "coverage": 1.0
+   },
+   "score": 37.9,
+   "excluded": [
+    "成交金額不足",
+    "ROE < 5%",
+    "股價在 MA240 之下"
+   ],
+   "diagnosis": {
+    "level": "不符合",
+    "summary": "綜合 37.9 分(門檻 60);技術 28、財務 26、籌碼 82。勝過台股選股範圍內 4% 的股票。未通過:成交金額不足、ROE < 5%、股價在 MA240 之下。",
+    "percentile": 4,
+    "strengths": [
+     {
+      "key": "foreign_net",
+      "section": "籌碼",
+      "label": "外資 20 日買賣超",
+      "value": "+582 張",
+      "score": 100,
+      "weight": 3.0
+     },
+     {
+      "key": "inst_buy_days",
+      "section": "籌碼",
+      "label": "近 10 日法人買超天數",
+      "value": "7 / 10 日",
+      "score": 100,
+      "weight": 2.0
+     },
+     {
+      "key": "revenue_growth",
+      "section": "財務",
+      "label": "營收年增率",
+      "value": "+19.7%",
+      "score": 82,
+      "weight": 2.0
+     },
+     {
+      "key": "macd",
+      "section": "技術",
+      "label": "MACD 柱狀體",
+      "value": "翻正",
+      "score": 100,
+      "weight": 1.0
+     },
+     {
+      "key": "kd",
+      "section": "技術",
+      "label": "KD 指標",
+      "value": "K 79 / D 68",
+      "score": 100,
+      "weight": 1.0
+     }
+    ],
+    "weaknesses": [
+     {
+      "key": "roe",
+      "section": "財務",
+      "label": "ROE",
+      "value": "1.4%",
+      "score": 0,
+      "weight": 3.0
+     },
+     {
+      "key": "trend",
+      "section": "技術",
+      "label": "均線排列",
+      "value": "1/4 項多頭條件",
+      "score": 25,
+      "weight": 3.0
+     },
+     {
+      "key": "momentum",
+      "section": "技術",
+      "label": "6 個月漲幅",
+      "value": "-47.0%",
+      "score": 0,
+      "weight": 2.0
+     },
+     {
+      "key": "rel_strength",
+      "section": "技術",
+      "label": "3 個月相對大盤",
+      "value": "-16.2%",
+      "score": 0,
+      "weight": 2.0
+     },
+     {
+      "key": "operating_margin",
+      "section": "財務",
+      "label": "營業利益率",
+      "value": "0.9%",
+      "score": 0,
+      "weight": 2.0
+     }
+    ],
+    "failed": [
+     "成交金額不足",
+     "ROE < 5%",
+     "股價在 MA240 之下"
+    ]
+   }
+  }
  }
 }
