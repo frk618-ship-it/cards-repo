@@ -323,6 +323,38 @@
    "trailingAnnualDividendYield": 0.009392713
   }
  },
+ "2312.TW": {
+  "fetched": "2026-12-04",
+  "info": {
+   "longName": "Kinpo Electronics, Inc.",
+   "shortName": "KINPO ELECTRONICS",
+   "sector": "Technology",
+   "industry": "Computer Hardware",
+   "currency": "TWD",
+   "financialCurrency": "TWD",
+   "currentPrice": 28.5,
+   "regularMarketPrice": 28.5,
+   "previousClose": 25.95,
+   "marketCap": 42937417728,
+   "trailingPE": 26.388887,
+   "trailingEps": 1.08,
+   "priceToBook": 1.7195609,
+   "returnOnEquity": 0.070149995,
+   "returnOnAssets": 0.018,
+   "operatingMargins": 0.02347,
+   "grossMargins": 0.06067,
+   "profitMargins": 0.010620001,
+   "revenueGrowth": 0.253,
+   "earningsGrowth": 0.0,
+   "earningsQuarterlyGrowth": 0.005,
+   "debtToEquity": 116.677,
+   "currentRatio": 1.102,
+   "freeCashflow": 3170605824,
+   "dividendRate": 0.6,
+   "trailingAnnualDividendRate": 0.6,
+   "trailingAnnualDividendYield": 0.023121387
+  }
+ },
  "2317.TW": {
   "fetched": "2026-12-04",
   "info": {
