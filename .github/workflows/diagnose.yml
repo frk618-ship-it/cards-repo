@@ -1,0 +1,66 @@
+name: 個股診斷
+# 輸入股票代號或公司名稱(台股、美股皆可,例如「2330 聯發科 AAPL 輝達」),用每日選股的同一套規則評分,
+# 判斷是否為績優股。結果存進 reports/stocks/diagnoses.json,重新發布網頁後可在「個股診斷」分頁查看;
+# 之後每天的選股排程也會自動更新這些股票的診斷。
+# 執行方式:Actions 頁面選「個股診斷」→ Run workflow → 在「股票」欄輸入代號或名稱。
+
+on:
+  workflow_dispatch:
+    inputs:
+      stocks:
+        description: "股票代號或公司名稱,以空白或逗號分隔(例如:2330 聯發科 AAPL 輝達)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: stock-diagnose
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Diagnose
+        env:
+          STOCKS: ${{ inputs.stocks }}
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: |
+          python -m stock_screener diagnose --save "$STOCKS" | tee diagnosis.txt
+          { echo '## 個股診斷'; echo; echo '```'; cat diagnosis.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit results
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/stocks/diagnoses.json data/stock_screener
+          git diff --cached --quiet || git commit -m "stocks: 個股診斷 $(TZ=Asia/Taipei date '+%F %H:%M')"
+          for i in 1 2 3 4; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break   # 每日選股可能剛推送過
+            sleep $((i * 5))
+          done
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: run
+    uses: ./.github/workflows/pages.yml
+    with:
+      ref: ${{ needs.run.outputs.sha }}
+    secrets: inherit

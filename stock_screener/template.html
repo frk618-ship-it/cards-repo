@@ -87,6 +87,31 @@ section { margin-bottom: 32px; }
 .hist td, .hist th { text-align: left; }
 .empty { padding: 48px 16px; text-align: center; color: var(--ink-2); }
 footer { color: var(--muted); font-size: 12px; margin-top: 32px; }
+
+/* status (diagnosis verdicts): colour + icon + label, never colour alone */
+:root { --good: #1a7f37; --good-soft: #dcefe1; --watch: #9a5b00; --watch-soft: #fbe9cf; --bad: #c0362c; --bad-soft: #f7dcd9; --na: #6b6d70; --na-soft: #eceef1; }
+@media (prefers-color-scheme: dark) { :root { --good: #4cc26b; --good-soft: #15301d; --watch: #f0a85a; --watch-soft: #3f2a12; --bad: #f07a6f; --bad-soft: #3d1a17; --na: #a4a6a9; --na-soft: #2a323d; } }
+.diag-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.diag-form input { flex: 1 1 320px; font: inherit; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
+.btn { font: inherit; font-weight: 600; padding: 10px 18px; border-radius: var(--radius); border: 0; background: var(--brand-navy); color: #fbfcfd; cursor: pointer; }
+.btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); font-weight: 500; padding: 6px 12px; }
+.hint { font-size: 13px; color: var(--ink-2); margin: 0 0 16px; }
+.recent { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
+.recent button { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
+.dcards { display: grid; gap: 12px; }
+.dcard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-l); padding: 16px; display: grid; gap: 12px; }
+.dcard .hd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; padding: 3px 12px; border-radius: 999px; }
+.badge.good { color: var(--good); background: var(--good-soft); } .badge.watch { color: var(--watch); background: var(--watch-soft); }
+.badge.bad { color: var(--bad); background: var(--bad-soft); } .badge.na { color: var(--na); background: var(--na-soft); }
+.dcard .sum { color: var(--ink-2); font-size: 14px; }
+.sw { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sw h3 { font-size: 13px; margin: 0 0 4px; color: var(--ink-2); }
+.sw ul { margin: 0; padding-left: 18px; font-size: 13px; }
+.sw li span { color: var(--muted); }
+.dmeta { font-size: 12px; color: var(--muted); }
+.cmd { font-family: var(--mono); font-size: 13px; background: var(--page); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px; display: inline-block; }
+@media (max-width: 560px) { .sw { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .kv { grid-template-columns: repeat(2, 1fr); } .cards { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -97,50 +122,70 @@ footer { color: var(--muted); font-size: 12px; margin-top: 32px; }
     <div><h1>台股 / 美股績優選股</h1><div class="meta" id="meta"></div></div>
   </header>
   <div id="app"></div>
-  <footer>本頁由程式依 Yahoo Finance 公開資料與固定規則自動產生,僅供研究參考,不構成任何投資建議。財務資料可能有延遲或缺漏,請以公司公告為準。</footer>
+  <footer>本頁由程式依 Yahoo Finance 與 FinMind 公開資料與固定規則自動產生,僅供研究參考,不構成任何投資建議。財務資料可能有延遲或缺漏,請以公司公告為準。</footer>
 </div>
 <script>
 const DATA = /*__DATA__*/null;
 const HISTORY = /*__HISTORY__*/[];
+const DIAG = /*__DIAG__*/{};
+const TWLIST = /*__TWLIST__*/[];
+const ALIASES = /*__ALIASES__*/{};
+const REPO = /*__REPO__*/"";
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct = (v, d = 1, sign = true) => v == null ? "—" : (sign && v > 0 ? "+" : "") + (v * 100).toFixed(d) + "%";
 const num = (v, d = 1) => v == null ? "—" : Number(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
+const lots = v => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toLocaleString("en-US") + " 張";
 const cls = v => v == null ? "" : v > 0 ? "up" : v < 0 ? "down" : "";
-const WARN = new Set(["RSI 過熱", "跌破季線"]);
+const WARN = new Set(["RSI 過熱", "跌破季線", "融資大增", "外資大賣"]);
+const SEC = {technical: "技術", fundamental: "財務", chip: "籌碼"};
+const LEVEL = {"績優股": ["good", "✓"], "觀察": ["watch", "!"], "不符合": ["bad", "✕"], "資料不足": ["na", "?"]};
+const signals = r => [...(r.technical?.signals || []), ...(r.chip?.signals || [])];
+let TABS = [];
 
 function init() {
-if (!DATA) {
-  app.innerHTML = '<div class="empty">尚無選股結果。執行 <code>python -m stock_screener run</code> 後重新產生網頁。</div>';
-} else {
+  if (!DATA) {
+    app.innerHTML = '<div class="empty">尚無選股結果。執行 <code>python -m stock_screener run</code> 後重新產生網頁。</div>';
+    return;
+  }
   const s = DATA.settings;
   document.getElementById("meta").innerHTML =
-    `<span>資料日期 <b>${esc(DATA.date)}</b></span><span>綜合 = 技術 ${s.weights.technical} + 財務 ${s.weights.fundamental}</span>` +
-    `<span>門檻 <b>${s.min_score}</b> 分</span>` + (DATA.commentary ? `<span>AI 點評:${esc(DATA.commentary.model)}</span>` : "");
-  const tabs = DATA.markets.map((m, i) => `<button role="tab" aria-selected="${i === 0}" data-i="${i}">${esc(m.name)}(${m.picks.length})</button>`).join("");
-  app.innerHTML = `<div class="tabs" role="tablist">${tabs}</div><div id="market"></div>`;
-  app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
-    app.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
-    render(DATA.markets[+b.dataset.i]);
-  });
-  const want = location.hash.slice(1), idx = Math.max(0, DATA.markets.findIndex(m => m.key === want));
-  app.querySelectorAll(".tabs button")[idx].click();
+    `<span>資料日期 <b>${esc(DATA.date)}</b></span><span>門檻 <b>${s.min_score}</b> 分</span>` +
+    (DATA.commentary ? `<span>AI 點評:${esc(DATA.commentary.model)}</span>` : "");
+  TABS = [...DATA.markets.map(m => ({key: m.key, label: `${m.name}(${m.picks.length})`, show: () => render(m)})),
+          {key: "diag", label: "個股診斷", show: () => renderDiag()}];
+  app.innerHTML = `<div class="tabs" role="tablist">${TABS.map((t, i) => `<button role="tab" data-i="${i}">${esc(t.label)}</button>`).join("")}</div><div id="market"></div>`;
+  app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(+b.dataset.i));
+  route();
+  window.addEventListener("hashchange", route);
 }
+
+function show(i, q) {
+  app.querySelectorAll(".tabs button").forEach((x, j) => x.setAttribute("aria-selected", j === i));
+  if (TABS[i].key === "diag") renderDiag(q); else TABS[i].show();
+}
+
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith("diag")) return show(TABS.length - 1, h.slice(5));
+  show(Math.max(0, TABS.findIndex(t => t.key === h)));
 }
 
 function meter(label, v) {
   const w = v == null ? 0 : Math.max(0, Math.min(100, v));
   return `<div class="mrow" title="${label} ${v == null ? "無資料" : v.toFixed(1)} / 100"><span>${label}</span><div class="track"><div class="fill" style="width:${w}%"></div></div><span class="v">${v == null ? "—" : v.toFixed(0)}</span></div>`;
 }
+const meters = r => meter("技術", r.technical.score) + meter("財務", r.fundamental.score) + (r.chip ? meter("籌碼", r.chip.score) : "");
+const chipsHtml = r => signals(r).map(x => `<span class="chip${WARN.has(x) ? " warn" : ""}">${esc(x)}</span>`).join("");
 
-function card(r, i, m) {
-  const t = r.technical.metrics, f = r.fundamental.metrics;
+function card(r, i) {
+  const t = r.technical.metrics, f = r.fundamental.metrics, c = r.chip?.metrics;
   const ai = DATA.commentary?.picks?.[r.symbol];
-  const chips = r.technical.signals.map(x => `<span class="chip${WARN.has(x) ? " warn" : ""}">${esc(x)}</span>`).join("");
+  const chips = chipsHtml(r);
   return `<article class="card">
     <div class="hd"><span class="rk">#${i + 1}</span><span class="nm">${esc(r.name)}</span><span class="sym">${esc(r.symbol)}</span><span class="total" title="綜合分數">${num(r.score)}</span></div>
     <div class="sub">${esc(r.industry || r.sector || "")}</div>
-    <div class="meters">${meter("技術", r.technical.score)}${meter("財務", r.fundamental.score)}</div>
+    <div class="meters">${meters(r)}</div>
     <div class="kv">
       <div><span>股價</span><b>${num(t.price, 2)}</b></div>
       <div><span>6 個月</span><b class="${cls(t.ret_6m)}">${pct(t.ret_6m)}</b></div>
@@ -150,6 +195,10 @@ function card(r, i, m) {
       <div><span>營收年增</span><b class="${cls(f.revenue_growth)}">${pct(f.revenue_growth)}</b></div>
       <div><span>本益比</span><b>${num(f.pe)}</b></div>
       <div><span>殖利率</span><b>${pct(f.dividend_yield, 2, false)}</b></div>
+      ${c ? `<div><span>外資 20 日</span><b class="${cls(c.foreign_net_lots)}">${lots(c.foreign_net_lots)}</b></div>
+      <div><span>投信 20 日</span><b class="${cls(c.trust_net_lots)}">${lots(c.trust_net_lots)}</b></div>
+      <div><span>法人買超天數</span><b>${c.inst_buy_days ?? "—"} / 10</b></div>
+      <div><span>融資 20 日</span><b>${pct(c.margin_change)}</b></div>` : ""}
     </div>
     ${chips ? `<div class="chips">${chips}</div>` : ""}
     ${ai ? `<div class="ai"><b>AI 點評</b> ${esc(ai)}</div>` : ""}
@@ -158,16 +207,17 @@ function card(r, i, m) {
 
 const COLS = [
   ["rank", "#", r => r.rank, v => v],
-  ["name", "股票", r => r.name, (v, r) => `<b>${esc(r.name)}</b> <span style="color:var(--muted)">${esc(r.symbol)}</span>`, "l"],
+  ["name", "股票", r => r.name, (v, r) => `<a href="#diag=${encodeURIComponent(r.symbol)}" title="看診斷"><b>${esc(r.name)}</b></a> <span style="color:var(--muted)">${esc(r.symbol)}</span>`, "l"],
   ["score", "綜合", r => r.score, v => num(v)],
   ["tech", "技術", r => r.technical.score, v => `${num(v, 0)}<span class="mini"><i style="width:${v ?? 0}%"></i></span>`],
   ["fund", "財務", r => r.fundamental.score, v => `${num(v, 0)}<span class="mini"><i style="width:${v ?? 0}%"></i></span>`],
+  ["chip", "籌碼", r => r.chip?.score, v => `${num(v, 0)}<span class="mini"><i style="width:${v ?? 0}%"></i></span>`, "", "chip"],
+  ["fnet", "外資 20 日", r => r.chip?.metrics?.foreign_net_lots, v => `<span class="${cls(v)}">${lots(v)}</span>`, "", "chip"],
   ["ret6", "6 個月", r => r.technical.metrics.ret_6m, v => `<span class="${cls(v)}">${pct(v)}</span>`],
   ["rsi", "RSI", r => r.technical.metrics.rsi, v => num(v, 0)],
   ["roe", "ROE", r => r.fundamental.metrics.roe, v => pct(v, 1, false)],
   ["opm", "營益率", r => r.fundamental.metrics.operating_margin, v => pct(v, 1, false)],
   ["rev", "營收年增", r => r.fundamental.metrics.revenue_growth, v => `<span class="${cls(v)}">${pct(v)}</span>`],
-  ["eps", "盈餘年增", r => r.fundamental.metrics.earnings_growth, v => `<span class="${cls(v)}">${pct(v)}</span>`],
   ["pe", "本益比", r => r.fundamental.metrics.pe, v => num(v)],
   ["dy", "殖利率", r => r.fundamental.metrics.dividend_yield, v => pct(v, 2, false)],
   ["why", "狀態", r => r.pick ? "精選" : r.excluded.join("、"), (v, r) => r.pick ? "★ 精選" : `<span class="why">${esc(v || "分數未達門檻")}</span>`, "l"],
@@ -175,32 +225,36 @@ const COLS = [
 
 function render(m) {
   history.replaceState(null, "", "#" + m.key);
+  const hasChip = m.rows.some(r => r.chip);
+  const cols = COLS.filter(c => c[5] !== "chip" || hasChip);
   const rows = Object.fromEntries(m.rows.map(r => [r.symbol, r]));
   const summary = DATA.commentary?.markets?.[m.key];
+  const w = m.weights || {};
+  const formula = "綜合 = " + Object.entries(w).filter(([, v]) => v > 0).map(([k, v]) => `${SEC[k]} ${v}`).join(" + ");
   const bench = m.benchmark_ret_3m == null ? "" : `大盤 ${esc(m.benchmark)} 近 3 個月 <b class="${cls(m.benchmark_ret_3m)}">${pct(m.benchmark_ret_3m)}</b>。`;
   const hist = HISTORY.filter(h => h.picks[m.key]).slice(0, 10);
   const streak = sym => { let n = 0; for (const h of HISTORY) { if ((h.picks[m.key] || []).includes(sym)) n++; else break; } return n; };
   document.getElementById("market").innerHTML = `
-    ${summary || bench ? `<div class="note">${bench} ${summary ? esc(summary) : ""}</div>` : ""}
+    <div class="note">${esc(formula)}。${bench} ${m.chip_note ? `<b>${esc(m.chip_note)}</b>。` : ""} ${summary ? esc(summary) : ""}</div>
     <section><h2>精選 ${m.picks.length} 檔</h2>
-      ${m.picks.length ? `<div class="cards">${m.picks.map((s, i) => card(rows[s], i, m)).join("")}</div>` : '<div class="note">本次沒有股票同時通過必要條件與分數門檻。</div>'}
+      ${m.picks.length ? `<div class="cards">${m.picks.map((s, i) => card(rows[s], i)).join("")}</div>` : '<div class="note">本次沒有股票同時通過必要條件與分數門檻。</div>'}
     </section>
     <section><h2>完整排名(${m.rows.length} 檔)</h2>
       <div class="tools"><input type="search" id="q" placeholder="搜尋代號或名稱" aria-label="搜尋代號或名稱">
         <label><input type="checkbox" id="only"> 只看通過必要條件</label></div>
-      <div class="tbl"><table><thead><tr>${COLS.map(c => `<th data-k="${c[0]}" tabindex="0" class="${c[4] || ""}">${c[1]}</th>`).join("")}</tr></thead><tbody id="tb"></tbody></table></div>
+      <div class="tbl"><table><thead><tr>${cols.map(c => `<th data-k="${c[0]}" tabindex="0" class="${c[4] || ""}">${c[1]}</th>`).join("")}</tr></thead><tbody id="tb"></tbody></table></div>
     </section>
     ${hist.length > 1 ? `<section><h2>近期入選紀錄</h2><div class="tbl"><table class="hist"><thead><tr><th>日期</th><th>精選股</th></tr></thead><tbody>
       ${hist.map(h => `<tr><td class="num">${esc(h.date)}</td><td style="white-space:normal">${h.picks[m.key].map(s => esc((rows[s]?.name || s))).join("、") || "—"}</td></tr>`).join("")}
-      </tbody></table></div><p class="meta">連續入選天數:${m.picks.map(s => `${esc(rows[s].name)} ${streak(s)} 次`).join("、")}</p></section>` : ""}`;
+      </tbody></table></div><p class="meta">連續入選次數:${m.picks.map(s => `${esc(rows[s].name)} ${streak(s)} 次`).join("、")}</p></section>` : ""}`;
   let sortK = "rank", dir = 1;
   const tb = document.getElementById("tb"), q = document.getElementById("q"), only = document.getElementById("only");
   function fill() {
-    const col = COLS.find(c => c[0] === sortK), term = q.value.trim().toLowerCase();
+    const col = cols.find(c => c[0] === sortK), term = q.value.trim().toLowerCase();
     const list = m.rows.filter(r => (!only.checked || !r.excluded.length) &&
       (!term || (r.symbol + r.name + r.long_name).toLowerCase().includes(term)));
     list.sort((a, b) => { const x = col[2](a), y = col[2](b); if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * dir; });
-    tb.innerHTML = list.map(r => `<tr class="${r.pick ? "pick" : r.excluded.length ? "out" : ""}">${COLS.map(c => `<td class="${c[4] || "num"}">${c[3](c[2](r), r)}</td>`).join("")}</tr>`).join("");
+    tb.innerHTML = list.map(r => `<tr class="${r.pick ? "pick" : r.excluded.length ? "out" : ""}">${cols.map(c => `<td class="${c[4] || "num"}">${c[3](c[2](r), r)}</td>`).join("")}</tr>`).join("");
     document.querySelectorAll("th[data-k]").forEach(th => th.setAttribute("aria-sort", th.dataset.k === sortK ? (dir > 0 ? "ascending" : "descending") : "none"));
   }
   document.querySelectorAll("th[data-k]").forEach(th => {
@@ -209,6 +263,93 @@ function render(m) {
   });
   q.oninput = only.onchange = fill;
   fill();
+}
+
+/* ------------------------------------------------------------ 個股診斷 */
+
+const norm = s => s.replace(/[\s\-_*()()]/g, "").replace(/臺/g, "台").toUpperCase();
+const UNIVERSE = () => DATA.markets.flatMap(m => m.rows.map(r => ({sym: r.symbol, name: r.name, long: r.long_name || ""})));
+const tsuffix = t => t === "twse" ? ".TW" : ".TWO";
+
+function resolveToken(tok) {
+  const up = tok.toUpperCase(), known = new Set(UNIVERSE().map(u => u.sym));
+  let m = up.match(/^(\d{4,6}[A-Z]?)(?:\.(TW|TWO))?$/);
+  if (m) {
+    const s = TWLIST.find(x => x[0] === m[1]);
+    return s ? {sym: s[0] + tsuffix(s[2]), name: s[1]} : m[2] ? {sym: up, name: m[1]} : {error: "找不到這個台股代號"};
+  }
+  if (/[㐀-鿿]/.test(tok)) {
+    const k = norm(tok);
+    const alias = Object.entries(ALIASES).find(([n]) => norm(n) === k);
+    if (alias) return {sym: alias[1].toUpperCase(), name: tok};
+    const named = TWLIST.map(s => [norm(s[1]), s]);
+    let hits = named.filter(([n]) => n === k).map(x => x[1]);
+    if (!hits.length) hits = named.filter(([n]) => n.startsWith(k)).map(x => x[1]);
+    if (!hits.length) hits = named.filter(([n]) => n.includes(k)).map(x => x[1]);
+    if (!hits.length) return {error: "找不到這個名稱"};
+    hits.sort((a, b) => (known.has(b[0] + tsuffix(b[2])) - known.has(a[0] + tsuffix(a[2]))) || ((a[2] !== "twse") - (b[2] !== "twse")) || a[1].length - b[1].length);
+    const s = hits[0];
+    return {sym: s[0] + tsuffix(s[2]), name: s[1], note: hits.length > 1 ? "另有相似名稱:" + hits.slice(1, 6).map(h => `${h[1]}(${h[0]})`).join("、") : ""};
+  }
+  const sym = up.replace(/\./g, "-");
+  const byName = [...UNIVERSE(), ...Object.entries(DIAG).map(([s, e]) => ({sym: s, name: e.row.name, long: e.row.long_name || ""}))]
+    .find(u => u.sym === sym || u.name.toUpperCase() === up || u.long.toUpperCase().includes(up));
+  return byName ? {sym: byName.sym, name: byName.name} : {sym, name: sym};
+}
+
+function lookup(sym) {
+  for (const m of DATA.markets) {
+    const r = m.rows.find(x => x.symbol === sym);
+    if (r && r.diagnosis) return {row: r, date: DATA.date, market: m.name};
+  }
+  const e = DIAG[sym];
+  return e ? {row: e.row, date: e.date, market: (DATA.markets.find(m => m.key === e.market) || {}).name || e.market} : null;
+}
+
+function dcard(res, tok) {
+  if (res.error) return `<article class="dcard"><div class="hd"><span class="badge na">? 找不到</span><b>${esc(tok)}</b></div><div class="sum">${esc(res.error)}。台股可改輸入代號,美股可輸入代號或英文名稱。</div></article>`;
+  const hit = lookup(res.sym);
+  if (!hit) {
+    const run = REPO ? `https://github.com/${REPO}/actions/workflows/diagnose.yml` : "";
+    return `<article class="dcard"><div class="hd"><span class="badge na">? 尚未診斷</span><b>${esc(res.name)}</b><span class="sym">${esc(res.sym)}</span></div>
+      <div class="sum">這檔股票不在每日選股範圍內,也還沒有人診斷過。${run ? `到 <a href="${run}" target="_blank" rel="noopener">GitHub Actions「個股診斷」</a>按 Run workflow,` : "執行 GitHub Actions「個股診斷」,"}在「股票」欄輸入下面的代號,約 2 分鐘後重新整理這一頁:</div>
+      <div><span class="cmd">${esc(res.sym)}</span></div></article>`;
+  }
+  const r = hit.row, d = r.diagnosis, [klass, icon] = LEVEL[d.level] || LEVEL["資料不足"];
+  const li = xs => xs.length ? xs.map(x => `<li>${esc(x.label)} <b>${esc(x.value)}</b> <span>(${esc(x.section)})</span></li>`).join("") : "<li><span>無</span></li>";
+  const chips = chipsHtml(r);
+  return `<article class="dcard">
+    <div class="hd"><span class="badge ${klass}">${icon} ${esc(d.level)}</span><span class="nm" style="font-weight:700;font-size:18px">${esc(r.name)}</span>
+      <span class="sym">${esc(r.symbol)}</span><span class="sub" style="margin:0">${esc(r.industry || r.sector || "")}</span>
+      <span class="total" style="margin-left:auto;font:600 26px var(--mono)" title="綜合分數">${num(r.score)}</span></div>
+    ${res.note ? `<div class="dmeta">${esc(res.note)}</div>` : ""}
+    <div class="sum">${esc(d.summary)}${r.pick ? " 名列今日精選。" : ""}</div>
+    <div class="meters">${meters(r)}</div>
+    <div class="sw"><div><h3>優勢</h3><ul>${li(d.strengths)}</ul></div><div><h3>弱點</h3><ul>${li(d.weaknesses)}</ul></div></div>
+    ${chips ? `<div class="chips">${chips}</div>` : ""}
+    <div class="dmeta">資料日期 ${esc(hit.date)}(${esc(hit.market)})</div>
+  </article>`;
+}
+
+function renderDiag(q = "") {
+  const recent = Object.entries(DIAG).sort((a, b) => (b[1].requested || b[1].date).localeCompare(a[1].requested || a[1].date)).slice(0, 24);
+  document.getElementById("market").innerHTML = `
+    <section><h2>個股診斷</h2>
+      <form class="diag-form" id="df"><input id="dq" type="search" value="${esc(q)}" placeholder="輸入股票代號或公司名稱,例如:2330 聯發科 AAPL 輝達" aria-label="股票代號或公司名稱">
+        <button class="btn" type="submit">診斷</button></form>
+      <p class="hint">可一次輸入多檔(以空白或逗號分隔)。每日選股範圍內的股票與診斷過的股票會立即顯示結果;其他股票需要先執行一次「個股診斷」。</p>
+      ${recent.length ? `<div class="recent">最近診斷:${recent.map(([s, e]) => `<button data-s="${esc(s)}">${esc(e.row.name)}</button>`).join("")}</div>` : ""}
+      <div class="dcards" id="dres"></div>
+    </section>`;
+  const run = text => {
+    const toks = [...new Set(text.split(/[,\s,、;;/|]+/).map(t => t.trim()).filter(Boolean))];
+    history.replaceState(null, "", "#diag" + (toks.length ? "=" + encodeURIComponent(toks.join(" ")) : ""));
+    document.getElementById("dres").innerHTML = toks.map(t => dcard(resolveToken(t), t)).join("");
+  };
+  document.getElementById("df").onsubmit = e => { e.preventDefault(); run(document.getElementById("dq").value); };
+  document.querySelectorAll(".recent button").forEach(b => b.onclick = () => { document.getElementById("dq").value = b.dataset.s; run(b.dataset.s); });
+  if (q) run(q);
+  else document.getElementById("dq").focus();
 }
 init();
 </script>

@@ -1,50 +1,166 @@
-"""Command line: ``python -m stock_screener run | site | explain``."""
+"""Command line: ``python -m stock_screener run | diagnose | site | explain``."""
 
 from __future__ import annotations
 
 import argparse
+import copy
 import logging
 import os
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .config import Config, load_config
 from .data import Source, load_fundamentals
+from .diagnose import diagnose_row, load_store, save_store, specs_of
 from .report import build_snapshot, load_latest, write_reports
+from .resolve import Resolver, load_tw_list, parse_queries
 from .scoring import screen_market
 
 log = logging.getLogger("stock_screener")
 TZ = ZoneInfo("Asia/Taipei")
 
 
-def run_screen(cfg: Config, source: Source, market_keys: list[str], cache_path: Path | None,
-               today=None) -> list[dict]:
-    markets = [cfg.markets[k] for k in market_keys]
-    symbols = [s for m in markets for s in m.stocks] + [m.benchmark for m in markets if m.benchmark]
-    prices = source.history(symbols, cfg.history)
-    infos = load_fundamentals([s for m in markets for s in m.stocks], source, cache_path,
-                              cfg.fundamentals_max_age_days, today)
-    return [screen_market(m, prices, infos, cfg) for m in markets]
+@dataclass
+class Sources:
+    yahoo: Source
+    finmind: object | None = None             # chips.FinMindSource; None = 不抓籌碼
+    tw_list: list[list[str]] = field(default_factory=list)
+
+
+def _industries(tw_list: list[list[str]], symbols) -> dict[str, str]:
+    by_id = {s[0]: s[3] for s in tw_list if s[3]}
+    return {sym: by_id[sym.split(".")[0]] for sym in symbols if sym.split(".")[0] in by_id}
+
+
+def _fetch(cfg: Config, src: Sources, by_market: dict[str, list[str]], cache_path: Path | None, today):
+    """Prices (with benchmarks), fundamentals, 台股籌碼 and industry names for these symbols."""
+    from .chips import load_chips
+
+    symbols = list(dict.fromkeys(s for syms in by_market.values() for s in syms))
+    bench = [cfg.markets[k].benchmark for k in by_market if cfg.markets[k].benchmark]
+    prices = src.yahoo.history(list(dict.fromkeys(symbols + bench)), cfg.history)
+    infos = load_fundamentals(symbols, src.yahoo, cache_path, cfg.fundamentals_max_age_days, today)
+    tw = [s for k, syms in by_market.items() if cfg.markets[k].weights.get("chip", 0) > 0 for s in syms]
+    chips = load_chips(list(dict.fromkeys(tw)), src.finmind, today) if src.finmind and tw else {}
+    return prices, infos, chips, _industries(src.tw_list, symbols)
+
+
+def _score_extra(cfg: Config, key: str, stocks: dict[str, str], data, reference: dict) -> list[dict]:
+    """Score stocks outside the ranking; the diagnosis compares them with ``reference`` (a screened market)."""
+    m = copy.copy(cfg.markets[key])
+    m.stocks = stocks
+    prices, infos, chips, inds = data
+    if reference.get("chip_note"):      # 參考的選股結果沒計籌碼面:診斷也不計,分數才能比較
+        chips, floor = {}, 1.0
+    else:
+        floor = 0.0
+    rows = screen_market(m, prices, infos, cfg, chips, inds, min_chip_coverage=floor)["rows"]
+    for r in rows:
+        r.pop("rank", None), r.pop("pick", None)
+        r["diagnosis"] = diagnose_row(r, reference, cfg, specs_of(cfg.markets[key]))
+    return rows
+
+
+def run_screen(cfg: Config, src: Sources, market_keys: list[str], cache_path: Path | None, today=None,
+               extra: dict[str, dict[str, str]] | None = None) -> tuple[list[dict], dict[str, list[dict]]]:
+    """Screen ``market_keys``. ``extra``: market -> {symbol: name} scored with the same rules but
+    outside the ranking (stored diagnoses). Returns (screened markets, extra rows per market)."""
+    extra = extra or {}
+    by_market = {k: [*cfg.markets[k].stocks, *extra.get(k, {})] for k in market_keys}
+    data = _fetch(cfg, src, by_market, cache_path, today)
+    results, extra_rows = [], {}
+    for k in market_keys:
+        m = cfg.markets[k]
+        res = screen_market(m, data[0], data[1], cfg, data[2], data[3])
+        for r in res["rows"]:
+            r["diagnosis"] = diagnose_row(r, res, cfg, specs_of(m))
+        results.append(res)
+        wanted = extra.get(k, {})
+        rows = [r for r in res["rows"] if r["symbol"] in wanted]
+        others = {s: n for s, n in wanted.items() if s not in m.stocks}
+        if others:
+            rows += _score_extra(cfg, k, others, data, res)
+        if rows:
+            extra_rows[k] = rows
+    return results, extra_rows
+
+
+def diagnose_symbols(cfg: Config, src: Sources, wanted: dict[str, dict[str, str]], cache_path: Path | None,
+                     today, snapshot: dict | None) -> dict[str, list[dict]]:
+    """Fetch data only for ``wanted`` and compare with the latest screening (``snapshot``);
+    a stock in the latest screening is taken from it as is when the snapshot is from ``today``."""
+    by_key = {m["key"]: m for m in (snapshot or {}).get("markets", [])}
+    fresh = snapshot is not None and snapshot.get("date") == (today.isoformat() if today else None)
+    out: dict[str, list[dict]] = {}
+    todo: dict[str, dict[str, str]] = {}
+    for k, stocks in wanted.items():
+        ref_rows = {r["symbol"]: r for r in (by_key.get(k) or {}).get("rows", [])}
+        for sym, name in stocks.items():
+            if fresh and sym in ref_rows and ref_rows[sym].get("diagnosis"):
+                out.setdefault(k, []).append(ref_rows[sym])
+            else:
+                todo.setdefault(k, {})[sym] = name
+    if todo:
+        data = _fetch(cfg, src, {k: list(v) for k, v in todo.items()}, cache_path, today)
+        for k, stocks in todo.items():
+            ref = by_key.get(k) or {"key": k, "name": cfg.markets[k].name, "rows": []}
+            out.setdefault(k, []).extend(_score_extra(cfg, k, stocks, data, ref))
+    return out
+
+
+def _store_rows(store: dict, extra_rows: dict[str, list[dict]], run_date: str, requested: set[str] = frozenset(),
+                stamp: str = "") -> None:
+    from .report import _clean
+
+    for mk, rows in extra_rows.items():
+        for r in rows:
+            prev = store.get(r["symbol"], {})
+            store[r["symbol"]] = {"date": run_date, "market": mk,
+                                  "requested": stamp if r["symbol"] in requested else prev.get("requested", run_date),
+                                  "row": _clean(r)}
+
+
+def make_sources(cfg: Config, data_dir: Path, today, with_chips: bool = True) -> Sources:
+    from .chips import FinMindSource
+    from .data import YahooSource
+
+    fm = FinMindSource()
+    tw_list = load_tw_list(data_dir / "tw_stocks.json", fm.stock_list, today)
+    need_chips = with_chips and any(m.weights.get("chip", 0) > 0 for m in cfg.markets.values())
+    return Sources(YahooSource(), fm if need_chips else None, tw_list)
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="stock_screener", description="台股 / 美股績優股選股:技術指標 + 財務指標")
+    p = argparse.ArgumentParser(prog="stock_screener", description="台股 / 美股績優股選股:技術指標 + 財務指標 + 籌碼(台股)")
     p.add_argument("-c", "--config", default="config/stock_screener.yaml")
     p.add_argument("-v", "--verbose", action="store_true")
     sub = p.add_subparsers(dest="command", required=True)
 
-    r = sub.add_parser("run", help="抓資料、評分、選股,輸出報告")
+    r = sub.add_parser("run", help="抓資料、評分、選股,輸出報告(同時更新已診斷過的個股)")
     r.add_argument("-m", "--market", nargs="+", help="只跑這些市場(tw / us),預設全部")
     r.add_argument("-o", "--out", default="reports/stocks", help="報告資料夾")
-    r.add_argument("--data-dir", default="data/stock_screener", help="財務資料快取資料夾")
+    r.add_argument("--data-dir", default="data/stock_screener", help="快取資料夾(財務資料、台股清單)")
     r.add_argument("--no-llm", action="store_true", help="不呼叫 Claude 撰寫點評")
+    r.add_argument("--no-chips", action="store_true", help="不抓台股籌碼資料")
     r.add_argument("--model", help="Claude 模型 ID(預設 claude-opus-5-5 或 STOCK_SCREENER_MODEL)")
     r.add_argument("--site", help="同時輸出網頁到此資料夾,例如 site/stocks")
+
+    d = sub.add_parser("diagnose", help="個股診斷:輸入股票代號或公司名稱,判斷是否為績優股")
+    d.add_argument("stocks", nargs="+", help="例如:2330 聯發科 AAPL 輝達(可用空白或逗號分隔)")
+    d.add_argument("-o", "--out", default="reports/stocks")
+    d.add_argument("--data-dir", default="data/stock_screener")
+    d.add_argument("--save", action="store_true", help="把結果存進 diagnoses.json(網頁會顯示)")
+    d.add_argument("--no-chips", action="store_true")
+    d.add_argument("--json", action="store_true", help="輸出 JSON")
 
     s = sub.add_parser("site", help="用最近一次的結果產生靜態網頁")
     s.add_argument("-i", "--input", default="reports/stocks")
     s.add_argument("-o", "--out", default="site/stocks")
+    s.add_argument("--data-dir", default="data/stock_screener")
+    s.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""),
+                   help="GitHub repo(owner/name),網頁上的「執行個股診斷」連結用")
 
     e = sub.add_parser("explain", help="顯示單一股票在最近一次結果中的評分細節")
     e.add_argument("symbol")
@@ -57,40 +173,19 @@ def main(argv: list[str] | None = None) -> int:
         logging.getLogger(noisy).setLevel(logging.WARNING if args.verbose else logging.CRITICAL)
 
     if args.command == "run":
-        cfg = load_config(args.config)
-        keys = args.market or list(cfg.markets)
-        unknown = [k for k in keys if k not in cfg.markets]
-        if unknown:
-            p.error(f"未知的市場:{', '.join(unknown)}(可用:{', '.join(cfg.markets)})")
-        from .data import YahooSource
-
-        today = datetime.now(TZ).date()
-        markets = run_screen(cfg, YahooSource(), keys, Path(args.data_dir) / "fundamentals.json", today)
-        commentary = None
-        if not args.no_llm and os.environ.get("ANTHROPIC_API_KEY"):
-            from .commentary import write_commentary
-
-            commentary = write_commentary(markets, model=args.model)
-        elif not args.no_llm:
-            log.info("未設定 ANTHROPIC_API_KEY,略過 Claude 點評")
-        snap = build_snapshot(markets, cfg, today.isoformat(), commentary)
-        js, md = write_reports(snap, Path(args.out))
-        if args.site:
-            from .page import write_site
-
-            write_site(snap, Path(args.site), Path(args.out))
-        _summary(snap)
-        print(f"\n報告:{md}\n資料:{js}")
-        return 0 if any(m["rows"] and any(r["score"] is not None for r in m["rows"]) for m in snap["markets"]) else 1
-
+        return _run(p, args)
+    if args.command == "diagnose":
+        return _diagnose(args)
     if args.command == "site":
         from .page import write_site
 
         snap = load_latest(Path(args.input))
-        page = write_site(snap, Path(args.out), Path(args.input))
+        store = load_store(Path(args.input) / "diagnoses.json")
+        tw_list = load_tw_list(Path(args.data_dir) / "tw_stocks.json", None)
+        cfg = load_config(args.config)
+        page = write_site(snap, Path(args.out), Path(args.input), store, tw_list, args.repo, cfg.us_aliases)
         print(f"網頁:{page}" + ("" if snap else "(尚無選股結果,輸出佔位頁)"))
         return 0
-
     if args.command == "explain":
         snap = load_latest(Path(args.input))
         if not snap:
@@ -106,25 +201,129 @@ def main(argv: list[str] | None = None) -> int:
     return 2
 
 
+def _run(p, args) -> int:
+    cfg = load_config(args.config)
+    keys = args.market or list(cfg.markets)
+    unknown = [k for k in keys if k not in cfg.markets]
+    if unknown:
+        p.error(f"未知的市場:{', '.join(unknown)}(可用:{', '.join(cfg.markets)})")
+    today = datetime.now(TZ).date()
+    data_dir, out = Path(args.data_dir), Path(args.out)
+    src = make_sources(cfg, data_dir, today, with_chips=not args.no_chips)
+    store_path = out / "diagnoses.json"
+    store = load_store(store_path)
+    extra: dict[str, dict[str, str]] = {}
+    for sym, e in store.items():                     # 每天順便更新診斷過的個股
+        if e["market"] in keys:
+            extra.setdefault(e["market"], {})[sym] = e["row"]["name"]
+    markets, extra_rows = run_screen(cfg, src, keys, data_dir / "fundamentals.json", today, extra)
+    commentary = None
+    if not args.no_llm and os.environ.get("ANTHROPIC_API_KEY"):
+        from .commentary import write_commentary
+
+        commentary = write_commentary(markets, model=args.model)
+    elif not args.no_llm:
+        log.info("未設定 ANTHROPIC_API_KEY,略過 Claude 點評")
+    snap = build_snapshot(markets, cfg, today.isoformat(), commentary)
+    js, md = write_reports(snap, out)
+    if store:
+        _store_rows(store, extra_rows, today.isoformat())
+        save_store(store_path, store)
+    if args.site:
+        from .page import write_site
+
+        write_site(snap, Path(args.site), out, store, src.tw_list, os.environ.get("GITHUB_REPOSITORY", ""), cfg.us_aliases)
+    _summary(snap)
+    print(f"\n報告:{md}\n資料:{js}")
+    return 0 if any(any(r["score"] is not None for r in m["rows"]) for m in snap["markets"]) else 1
+
+
+def _diagnose(args) -> int:
+    from .report import _clean
+
+    cfg = load_config(args.config)
+    today = datetime.now(TZ).date()
+    data_dir, out = Path(args.data_dir), Path(args.out)
+    src = make_sources(cfg, data_dir, today, with_chips=not args.no_chips)
+    known = {s: n for m in cfg.markets.values() for s, n in m.stocks.items()}
+    resolver = Resolver(src.tw_list, cfg.us_aliases, known=known)
+    resolved = [resolver.resolve(q) for q in parse_queries(args.stocks)]
+    ok = [r for r in resolved if r.symbol and r.market in cfg.markets]
+    for r in resolved:
+        if r.symbol and r.market not in cfg.markets:
+            r.error = f"設定檔沒有 {r.market} 市場"
+    extra: dict[str, dict[str, str]] = {}
+    for r in ok:
+        extra.setdefault(r.market, {})[r.symbol] = r.name
+    rows_by_symbol: dict[str, dict] = {}
+    if extra:
+        extra_rows = diagnose_symbols(cfg, src, extra, data_dir / "fundamentals.json", today, load_latest(out))
+        rows_by_symbol = {row["symbol"]: _clean(row) for rows in extra_rows.values() for row in rows}
+        if args.save:
+            store_path = out / "diagnoses.json"
+            store = load_store(store_path)
+            stamp = datetime.now(TZ).isoformat(timespec="seconds")
+            _store_rows(store, {mk: [rows_by_symbol[s] for s in syms if s in rows_by_symbol]
+                                for mk, syms in extra.items()}, today.isoformat(), set(rows_by_symbol), stamp)
+            save_store(store_path, store)
+
+    if args.json:
+        import json
+
+        print(json.dumps([{"query": r.query, "symbol": r.symbol, "error": r.error, "note": r.note,
+                           "row": rows_by_symbol.get(r.symbol or "")} for r in resolved], ensure_ascii=False, indent=1))
+    else:
+        for r in resolved:
+            _print_diagnosis(r, rows_by_symbol.get(r.symbol or ""))
+    return 0 if rows_by_symbol else 1
+
+
+def _print_diagnosis(res, row: dict | None) -> None:
+    print("\n" + "=" * 60)
+    if res.error or row is None:
+        print(f"{res.query}:{res.error or '沒有資料'}")
+        return
+    d = row["diagnosis"]
+    print(f"{row['symbol']} {row['name']}({row.get('industry') or row.get('sector') or ''})  →  【{d['level']}】")
+    if res.note:
+        print(f"  ({res.note})")
+    print("  " + d["summary"])
+    if d["strengths"]:
+        print("  優勢:" + ";".join(f"{x['label']} {x['value']}" for x in d["strengths"]))
+    if d["weaknesses"]:
+        print("  弱點:" + ";".join(f"{x['label']} {x['value']}" for x in d["weaknesses"]))
+    sig = row["technical"].get("signals", []) + (row.get("chip") or {}).get("signals", [])
+    if sig:
+        print("  訊號:" + "、".join(sig))
+
+
 def _summary(snap: dict) -> None:
     for m in snap["markets"]:
         rows = {r["symbol"]: r for r in m["rows"]}
         print(f"\n== {m['name']} 精選 {len(m['picks'])} 檔(共評分 {len(m['rows'])} 檔)")
         for i, sym in enumerate(m["picks"], 1):
             r = rows[sym]
+            chip = (r.get("chip") or {}).get("score")
             print(f"{i:>2}. {sym:<10} {r['name']:<12} 綜合 {r['score']:>5.1f}  技術 {r['technical']['score']:>5.1f}  "
-                  f"財務 {r['fundamental']['score']:>5.1f}  {'、'.join(r['technical']['signals'])}")
+                  f"財務 {r['fundamental']['score']:>5.1f}" + (f"  籌碼 {chip:>5.1f}" if chip is not None else "")
+                  + f"  {'、'.join(r['technical']['signals'] + (r.get('chip') or {}).get('signals', []))}")
 
 
 def _explain(row: dict) -> None:
     print(f"{row['symbol']} {row['name']}({row['sector']} / {row['industry']})")
     print(f"排名 #{row['rank']}  綜合 {row['score']}  {'★ 精選' if row['pick'] else ''}")
+    if row.get("diagnosis"):
+        print(f"診斷:{row['diagnosis']['level']} — {row['diagnosis']['summary']}")
     if row["excluded"]:
         print("未通過:" + "、".join(row["excluded"]))
-    for label, sec in (("技術面", row["technical"]), ("財務面", row["fundamental"])):
+    for label, key in (("技術面", "technical"), ("財務面", "fundamental"), ("籌碼面", "chip")):
+        sec = row.get(key)
+        if not sec:
+            continue
         print(f"\n{label} {sec['score']}(資料涵蓋 {sec['coverage']:.0%})")
         for k, v in sec["parts"].items():
             print(f"  {k:<16} {'—' if v is None else f'{v * 100:5.0f}'}")
         print("  原始數值:" + ", ".join(f"{k}={v}" for k, v in sec["metrics"].items() if v is not None))
-    if row["technical"]["signals"]:
-        print("\n訊號:" + "、".join(row["technical"]["signals"]))
+    sig = row["technical"]["signals"] + (row.get("chip") or {}).get("signals", [])
+    if sig:
+        print("\n訊號:" + "、".join(sig))

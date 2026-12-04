@@ -45,7 +45,7 @@ def _ret(close: pd.Series, n: int) -> float | None:
     return _num(c.iloc[-1] / c.iloc[-1 - n] - 1) if len(c) > n and c.iloc[-1 - n] > 0 else None
 
 
-def _weighted(parts: dict[str, float | None], spec: dict[str, dict]) -> tuple[float | None, float]:
+def weighted(parts: dict[str, float | None], spec: dict[str, dict]) -> tuple[float | None, float]:
     total_w = sum(float(spec[k].get("weight", 1)) for k in parts if k in spec)
     got = [(float(spec[k].get("weight", 1)), v) for k, v in parts.items() if k in spec and v is not None]
     w = sum(x for x, _ in got)
@@ -135,7 +135,7 @@ def technical(df: pd.DataFrame, bench_close: pd.Series | None, spec: dict[str, d
         "volume": rp("volume", vol_ratio),
     }
     parts = {k: (round(v, 3) if v is not None else None) for k, v in parts.items() if k in spec}
-    out["score"], out["coverage"] = _weighted(parts, spec)
+    out["score"], out["coverage"] = weighted(parts, spec)
     out["parts"] = parts
     turnover = float((close * vol).iloc[-20:].mean())
     out["metrics"] = {
@@ -229,7 +229,7 @@ def fundamental(info: dict | None, spec: dict[str, dict]) -> dict:
         s = ramp(v, float(c.get("bad", 0)), float(c.get("good", 1)))
         parts[key] = round(s, 3) if s is not None else None
     spec_used = {k: v for k, v in spec.items() if k in parts}
-    out["score"], out["coverage"] = _weighted(parts, spec_used)
+    out["score"], out["coverage"] = weighted(parts, spec_used)
     out.update(metrics=m, parts=parts, sector=sector, industry=str(info.get("industry") or ""), financial=financial)
     return out
 
@@ -265,16 +265,34 @@ def check_filters(tech: dict, fund: dict, market: Market, filters: dict) -> list
     return why
 
 
-def composite(tech: float | None, fund: float | None, cfg: Config) -> float | None:
-    if tech is None or fund is None:
+def composite(scores: dict[str, float | None], weights: dict[str, float]) -> float | None:
+    """Weighted mean of the section scores. Technical and fundamental are required; other
+    sections (籌碼) count when they have data and are left out of the mean otherwise."""
+    if scores.get("technical") is None or scores.get("fundamental") is None:
         return None
-    return round((cfg.w_technical * tech + cfg.w_fundamental * fund) / (cfg.w_technical + cfg.w_fundamental), 1)
+    got = [(w, scores[k]) for k, w in weights.items() if w > 0 and scores.get(k) is not None]
+    return round(sum(w * v for w, v in got) / sum(w for w, _ in got), 1)
 
 
 def screen_market(market: Market, prices: dict[str, pd.DataFrame], infos: dict[str, dict],
-                  cfg: Config) -> dict:
+                  cfg: Config, chips: dict[str, dict] | None = None,
+                  industries: dict[str, str] | None = None, min_chip_coverage: float = 0.8) -> dict:
+    """Score every stock of ``market``. ``chips``: raw FinMind data per symbol (台股籌碼);
+    ``industries``: optional local-language industry names that replace Yahoo's.
+
+    When fewer than ``min_chip_coverage`` of the stocks have chip data (e.g. FinMind's rate limit
+    was hit), the chip section is dropped for the whole market so the ranking stays comparable."""
+    from .chips import chip as chip_score
+
     bench = prices.get(market.benchmark)
     bench_close = bench["Close"] if bench is not None and not bench.empty else None
+    use_chip = market.weights.get("chip", 0) > 0 and bool(market.chip)
+    chip_note = ""
+    if use_chip and market.stocks:
+        have = sum(1 for s in market.stocks if (chips or {}).get(s))
+        if have < min_chip_coverage * len(market.stocks):
+            chip_note = f"籌碼資料只取得 {have} / {len(market.stocks)} 檔,本次綜合分數不計籌碼面"
+            use_chip = False
     rows = []
     for symbol, name in market.stocks.items():
         df = prices.get(symbol)
@@ -282,18 +300,24 @@ def screen_market(market: Market, prices: dict[str, pd.DataFrame], infos: dict[s
             {"score": None, "coverage": 0.0, "metrics": {}, "parts": {}, "signals": ["無價格資料"]}
         info = infos.get(symbol)
         fund = fundamental(info, market.fundamental)
-        excluded = check_filters(tech, fund, market, cfg.filters)
-        rows.append({
+        scores = {"technical": tech["score"], "fundamental": fund["score"]}
+        row = {
             "symbol": symbol,
             "name": name,
             "long_name": str((info or {}).get("longName") or (info or {}).get("shortName") or ""),
             "sector": fund.get("sector", ""),
-            "industry": fund.get("industry", ""),
-            "score": composite(tech["score"], fund["score"], cfg),
+            "industry": (industries or {}).get(symbol) or fund.get("industry", ""),
             "technical": tech,
             "fundamental": fund,
-            "excluded": excluded,
-        })
+        }
+        if use_chip:
+            vol = df["Volume"] if df is not None and not df.empty else None
+            ch = chip_score((chips or {}).get(symbol), vol, market.chip)
+            scores["chip"] = ch["score"]
+            row["chip"] = ch
+        row["score"] = composite(scores, market.weights)
+        row["excluded"] = check_filters(tech, fund, market, cfg.filters)
+        rows.append(row)
     rows.sort(key=lambda r: (r["score"] is not None, r["score"] or 0), reverse=True)
     picks = [r["symbol"] for r in rows
              if not r["excluded"] and r["score"] is not None and r["score"] >= cfg.min_score][: cfg.top_n]
@@ -306,6 +330,8 @@ def screen_market(market: Market, prices: dict[str, pd.DataFrame], infos: dict[s
         "currency": market.currency,
         "benchmark": market.benchmark,
         "benchmark_ret_3m": _ret(bench_close, 63) if bench_close is not None else None,
+        "weights": market.weights,
+        "chip_note": chip_note,
         "picks": picks,
         "rows": rows,
     }

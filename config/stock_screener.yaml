@@ -1,11 +1,12 @@
 # 台股 / 美股績優股自動選股(python -m stock_screener run)
 # 每檔股票算兩個 0–100 分:技術面(趨勢、動能、相對強弱)與財務面(獲利、成長、財務體質、評價),
+# 台股另有籌碼面分數(三大法人買賣超、外資持股、融資餘額,資料來自 FinMind)。
 # 先過「必要條件」,再依綜合分數排序,每個市場取前 top_n 檔。
 # 指標分數為線性映射:數值 <= bad 得 0 分,>= good 得滿分(bad > good 時方向相反,例如本益比越低越好)。
 
 top_n: 10                 # 每個市場列出幾檔精選股
 min_score: 60             # 綜合分數門檻(未達門檻的不列入精選,但仍會出現在完整排名)
-weights:                  # 綜合分數 = 技術面 × technical + 財務面 × fundamental
+weights:                  # 綜合分數 = 技術面 × technical + 財務面 × fundamental(+ 籌碼面 × chip),台股另見 market_overrides
   technical: 0.45
   fundamental: 0.55
 history: 2y               # 抓多久的日 K(計算 MA240 / 52 週高低需要至少 1 年)
@@ -42,12 +43,62 @@ fundamental:
   peg:              {weight: 1, bad: 3.0, good: 1.0}      # 本益比 / (盈餘成長率 × 100)
   dividend_yield:   {weight: 1, bad: 0.0, good: 0.05}
 
-# 個別市場可覆寫財務指標門檻(例如台股本益比普遍較低、殖利率較高)
+# 籌碼面(台股):近 20 個交易日;買賣超以「買賣超股數 / 同期成交量」計算,不同股本的股票可以比較
+chip:
+  foreign_net:     {weight: 3, bad: -0.05, good: 0.05}   # 外資(含外資自營商)買賣超占成交量比例
+  trust_net:       {weight: 2, bad: -0.01, good: 0.03}   # 投信買賣超占成交量比例
+  inst_buy_days:   {weight: 2, bad: 2, good: 7}          # 近 10 日三大法人合計買超的天數
+  foreign_holding: {weight: 1, bad: -1.0, good: 1.0}     # 外資持股比例變化(百分點)
+  margin_change:   {weight: 1, bad: 0.20, good: -0.05}   # 融資餘額變化率(融資減少代表籌碼較安定)
+
+# 個別市場可覆寫權重與財務指標門檻(例如台股本益比普遍較低、殖利率較高)
 market_overrides:
   tw:
+    weights: {technical: 0.35, fundamental: 0.45, chip: 0.20}
     fundamental:
       pe: {weight: 2, bad: 35, good: 10}
       dividend_yield: {weight: 1, bad: 0.01, good: 0.06}
+
+# 個股診斷:美股的中文名稱對照(台股名稱會自動查詢,不必列在這裡)
+us_aliases:
+  蘋果: AAPL
+  微軟: MSFT
+  輝達: NVDA
+  英偉達: NVDA
+  亞馬遜: AMZN
+  谷歌: GOOGL
+  字母: GOOGL
+  臉書: META
+  博通: AVGO
+  特斯拉: TSLA
+  波克夏: BRK-B
+  摩根大通: JPM
+  禮來: LLY
+  威士卡: V
+  萬事達卡: MA
+  好市多: COST
+  沃爾瑪: WMT
+  網飛: NFLX
+  甲骨文: ORCL
+  超微: AMD
+  英特爾: INTC
+  高通: QCOM
+  美光: MU
+  德州儀器: TXN
+  應用材料: AMAT
+  台積電ADR: TSM
+  可口可樂: KO
+  麥當勞: MCD
+  迪士尼: DIS
+  埃克森美孚: XOM
+  雪佛龍: CVX
+  嬌生: JNJ
+  輝瑞: PFE
+  奧多比: ADBE
+  思科: CSCO
+  帕蘭泰爾: PLTR
+  超微電腦: SMCI
+  安謀: ARM
 
 # 選股範圍:台股上市用 .TW、上櫃用 .TWO;美股直接用代號(BRK-B 這類用連字號)
 markets:
