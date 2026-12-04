@@ -70,7 +70,7 @@ reports/stocks/YYYY-MM-DD.md / .json、GitHub Pages
 1. **網頁**「個股診斷」分頁:
    - 「診斷」:每日選股範圍內與診斷過的股票立即顯示結果。網址可分享,例如 `…/#diag=2330 AAPL`。
    - 「線上執行診斷」:直接在網頁上啟動下面的 GitHub Actions「個股診斷」,顯示進度(已送出 → 排隊中 → 執行中 → 完成),完成後結果自動出現在頁面上(約 2–3 分鐘),任何台股或美股都可以;重新整理頁面也會接續追蹤。
-   - 第一次使用要設定 GitHub 權杖(靜態網頁只能透過 GitHub API 啟動 workflow):到 GitHub 建立 **fine-grained 權杖**,Repository access 只選這個 repo,Permissions 只開 **Actions: Read and write**,貼到頁面上的「設定 GitHub 權杖」並儲存。權杖只存在該瀏覽器的 localStorage,只會送到 `api.github.com`;共用電腦用完請按「清除」。沒有權杖的訪客仍可用「診斷」查看既有結果。
+   - 第一次使用要設定 GitHub 權杖(靜態網頁只能透過 GitHub API 啟動 workflow):到 GitHub 建立 **fine-grained 權杖**,Repository access 只選這個 repo,Permissions 只開 **Actions: Read and write**,按頁面上「線上執行診斷」旁的「⚙ 權杖設定」按鈕,貼上並儲存。權杖只存在該瀏覽器的 localStorage,只會送到 `api.github.com`;共用電腦用完請按「清除」。沒有權杖的訪客仍可用「診斷」查看既有結果。
 2. **GitHub Actions**:Actions →「個股診斷」→ Run workflow,在「股票」欄輸入代號或名稱。結果會顯示在該次執行的 Summary,並存進 `reports/stocks/diagnoses.json`、重新發布網頁;之後每天的選股排程也會自動更新這些股票的診斷。
 3. **命令列**:`python -m stock_screener diagnose 2330 聯發科 AAPL 輝達`(加 `--save` 存進網頁用的診斷紀錄,`--json` 輸出 JSON)。
 
