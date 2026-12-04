@@ -112,18 +112,10 @@ footer { color: var(--muted); font-size: 12px; margin-top: 32px; }
 .dmeta { font-size: 12px; color: var(--muted); }
 .cmd { font-family: var(--mono); font-size: 13px; background: var(--page); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px; display: inline-block; }
 
-.runbox { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-l); padding: 12px 16px; margin: 0 0 16px; display: grid; gap: 8px; font-size: 14px; }
-.runbox[hidden] { display: none; }
-.steps { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--muted); }
-.steps li.done { color: var(--good); } .steps li.now { color: var(--ink); font-weight: 600; } .steps li.fail { color: var(--bad); font-weight: 600; }
-.tokbox { font-size: 13px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-l); padding: 12px 16px; margin: 0 0 16px; }
-.tokbox[hidden] { display: none; }
-.tokbox h3 { font-size: 14px; margin: 0; color: var(--ink); }
-.btn.ghost.on { border-color: var(--good); color: var(--good); }
-.tokbox ol { margin: 8px 0; padding-left: 20px; }
-.tokrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.tokrow input { flex: 1 1 260px; font: inherit; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--page); color: var(--ink); }
-.msg-ok { color: var(--good); } .msg-err { color: var(--bad); }
+.dcard.loading .sum { color: var(--muted); }
+.spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--ink); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.dwarn { font-size: 13px; color: var(--watch); }
 @media (max-width: 560px) { .sw { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .kv { grid-template-columns: repeat(2, 1fr); } .cards { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -144,6 +136,8 @@ const DIAG = /*__DIAG__*/{};
 const TWLIST = /*__TWLIST__*/[];
 const ALIASES = /*__ALIASES__*/{};
 const REPO = /*__REPO__*/"";
+const USLIST = /*__USLIST__*/[];     // [[代號, 名稱]]:有財務資料的美股
+const CFG = /*__CONFIG__*/{};        // 評分設定(與每日選股相同)
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct = (v, d = 1, sign = true) => v == null ? "—" : (sign && v > 0 ? "+" : "") + (v * 100).toFixed(d) + "%";
@@ -278,269 +272,142 @@ function render(m) {
   fill();
 }
 
-/* ------------------------------------------------------------ 個股診斷 */
+/* ------------------------------------------------------------ 個股診斷
+   在瀏覽器裡即時計算(live.js):向 FinMind 公開 API 抓最新資料,用與每日選股相同的規則評分。
+   不需要登入或權杖;每位訪客每小時約可診斷 30 檔台股。 */
+
+/*__LIVE__*/
 
 const norm = s => s.replace(/[\s\-_*()()]/g, "").replace(/臺/g, "台").toUpperCase();
-const UNIVERSE = () => DATA.markets.flatMap(m => m.rows.map(r => ({sym: r.symbol, name: r.name, long: r.long_name || ""})));
 const tsuffix = t => t === "twse" ? ".TW" : ".TWO";
+const tokens = text => [...new Set(text.split(/[,\s,、;;/|]+/).map(t => t.trim().replace(/^[(()\[「]+|[)()\]」]+$/g, "")).filter(Boolean))];
+const marketOf = sym => /\.TWO?$/.test(sym) ? "tw" : "us";
+const twRes = (s, note = "") => ({sym: s[0] + tsuffix(s[2]), name: s[1], industry: s[3] || "", market: "tw", note});
 
 function resolveToken(tok) {
-  const up = tok.toUpperCase(), known = new Set(UNIVERSE().map(u => u.sym));
+  const up = tok.toUpperCase();
+  const known = new Set(DATA.markets.flatMap(m => m.rows.map(r => r.symbol)));
   let m = up.match(/^(\d{4,6}[A-Z]?)(?:\.(TW|TWO))?$/);
   if (m) {
     const s = TWLIST.find(x => x[0] === m[1]);
-    return s ? {sym: s[0] + tsuffix(s[2]), name: s[1], sure: true} : m[2] ? {sym: up, name: m[1], sure: true} : {error: "找不到這個台股代號"};
+    if (s) return twRes(s);
+    return m[2] ? {sym: up, name: m[1], market: "tw"} : {error: "找不到這個台股代號(興櫃股票不支援)"};
   }
   if (/[㐀-鿿]/.test(tok)) {
     const k = norm(tok);
     const alias = Object.entries(ALIASES).find(([n]) => norm(n) === k);
-    if (alias) return {sym: alias[1].toUpperCase(), name: tok, sure: true};
+    if (alias) { const sym = alias[1].toUpperCase(); return {sym, name: (USLIST.find(u => u[0] === sym) || [, tok])[1], market: "us"}; }
     const named = TWLIST.map(s => [norm(s[1]), s]);
     let hits = named.filter(([n]) => n === k).map(x => x[1]);
     if (!hits.length) hits = named.filter(([n]) => n.startsWith(k)).map(x => x[1]);
     if (!hits.length) hits = named.filter(([n]) => n.includes(k)).map(x => x[1]);
     if (!hits.length) return {error: "找不到這個名稱"};
     hits.sort((a, b) => (known.has(b[0] + tsuffix(b[2])) - known.has(a[0] + tsuffix(a[2]))) || ((a[2] !== "twse") - (b[2] !== "twse")) || a[1].length - b[1].length);
-    const s = hits[0];
-    return {sym: s[0] + tsuffix(s[2]), name: s[1], sure: true, note: hits.length > 1 ? "另有相似名稱:" + hits.slice(1, 6).map(h => `${h[1]}(${h[0]})`).join("、") : ""};
+    return twRes(hits[0], hits.length > 1 ? "另有相似名稱:" + hits.slice(1, 6).map(h => `${h[1]}(${h[0]})`).join("、") : "");
   }
   const sym = up.replace(/\./g, "-");
-  const byName = [...UNIVERSE(), ...Object.entries(DIAG).map(([s, e]) => ({sym: s, name: e.row.name, long: e.row.long_name || ""}))]
-    .find(u => u.sym === sym || u.name.toUpperCase() === up || u.long.toUpperCase().includes(up));
-  return byName ? {sym: byName.sym, name: byName.name, sure: true} : {sym, name: sym};
+  const ticker = USLIST.find(u => u[0] === sym);
+  if (ticker) return {sym, name: ticker[1], market: "us"};
+  const k = norm(tok);
+  const byName = USLIST.filter(u => norm(u[1]).startsWith(k)).sort((a, b) => a[1].length - b[1].length)[0]
+    || USLIST.find(u => norm(u[1]).includes(k));
+  if (byName && (k.length >= 3 || !/^[A-Z]{1,5}$/.test(sym))) return {sym: byName[0], name: byName[1], market: "us"};
+  if (/^[A-Z]{1,5}(-[A-Z]{1,2})?$/.test(sym)) return {sym, name: sym, market: "us"};
+  return {error: "找不到這檔股票"};
 }
 
-function lookup(sym) {
-  const e = DIAG[sym];
-  if (e && e.date >= DATA.date) return {row: e.row, date: e.date, market: mname(e.market)};   // 線上診斷的結果較新
+let usFund = null;
+const loadUsFund = () => usFund ||= fetch("us_fundamentals.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
+
+function stored(sym) {
   for (const m of DATA.markets) {
     const r = m.rows.find(x => x.symbol === sym);
-    if (r && r.diagnosis) return {row: r, date: DATA.date, market: m.name};
+    if (r && r.diagnosis) return {row: r, date: DATA.date};
   }
-  return e ? {row: e.row, date: e.date, market: mname(e.market)} : null;
+  const e = DIAG[sym];
+  return e ? {row: e.row, date: e.date} : null;
 }
-const mname = k => (DATA.markets.find(m => m.key === k) || {}).name || k;
 
-function dcard(res, tok) {
-  if (res.error) return `<article class="dcard"><div class="hd"><span class="badge na">? 找不到</span><b>${esc(tok)}</b></div><div class="sum">${esc(res.error)}。台股可改輸入代號,美股可輸入代號或英文名稱。</div></article>`;
-  const hit = lookup(res.sym);
-  if (!hit) {
-    return `<article class="dcard"><div class="hd"><span class="badge na">? 尚未診斷</span><b>${esc(res.name)}</b><span class="sym">${esc(res.sym)}</span></div>
-      <div class="sum">這檔股票不在每日選股範圍內,也還沒有人診斷過。按上方「線上執行診斷」,約 2–3 分鐘後結果會直接顯示在這裡。</div></article>`;
-  }
-  const r = hit.row, d = r.diagnosis, [klass, icon] = LEVEL[d.level] || LEVEL["資料不足"];
+function dcard(res, tok, state = {}) {
+  if (res.error) return `<article class="dcard"><div class="hd"><span class="badge na">? 找不到</span><b>${esc(tok)}</b></div><div class="sum">${esc(res.error)}。台股可輸入代號或中文名稱,美股可輸入代號或英文名稱。</div></article>`;
+  if (state.loading) return `<article class="dcard loading"><div class="hd"><span class="badge na">…</span><b>${esc(res.name)}</b><span class="sym">${esc(res.sym)}</span></div>
+    <div class="sum"><span class="spin"></span>正在抓取最新股價、財報${res.market === "tw" ? "與籌碼" : ""}資料並評分…</div></article>`;
+  const r = state.row;
+  if (!r) return `<article class="dcard"><div class="hd"><span class="badge na">? 無法診斷</span><b>${esc(res.name)}</b><span class="sym">${esc(res.sym)}</span></div>
+    <div class="sum">${esc(state.error || "沒有資料")}</div></article>`;
+  const d = r.diagnosis, [klass, icon] = LEVEL[d.level] || LEVEL["資料不足"];
   const li = xs => xs.length ? xs.map(x => `<li>${esc(x.label)} <b>${esc(x.value)}</b> <span>(${esc(x.section)})</span></li>`).join("") : "<li><span>無</span></li>";
-  const chips = chipsHtml(r);
+  const chips = chipsHtml(r), mk = CFG.markets?.[res.market]?.name || "";
+  const noFund = res.market === "us" && r.fundamental?.score == null;
   return `<article class="dcard">
     <div class="hd"><span class="badge ${klass}">${icon} ${esc(d.level)}</span><span class="nm" style="font-weight:700;font-size:18px">${esc(r.name)}</span>
       <span class="sym">${esc(r.symbol)}</span><span class="sub" style="margin:0">${esc(r.industry || r.sector || "")}</span>
       <span class="total" style="margin-left:auto;font:600 26px var(--mono)" title="綜合分數">${num(r.score)}</span></div>
     ${res.note ? `<div class="dmeta">${esc(res.note)}</div>` : ""}
-    <div class="sum">${esc(d.summary)}${r.pick && hit.date === DATA.date ? " 名列今日精選。" : ""}</div>
+    ${state.error ? `<div class="dwarn">即時資料暫時無法取得(${esc(state.error)}),以下是 ${esc(state.date)} 的結果。</div>` : ""}
+    <div class="sum">${esc(d.summary)}${r.pick && !r.live && state.date === DATA.date ? " 名列今日精選。" : ""}</div>
+    ${noFund ? `<div class="dwarn">這檔美股不在財務資料範圍內(市值約 50 億美元以上的公司),只能評估技術面,因此無法判定。</div>` : ""}
     <div class="meters">${meters(r)}</div>
     <div class="sw"><div><h3>優勢</h3><ul>${li(d.strengths)}</ul></div><div><h3>弱點</h3><ul>${li(d.weaknesses)}</ul></div></div>
     ${chips ? `<div class="chips">${chips}</div>` : ""}
-    <div class="dmeta">資料日期 ${esc(hit.date)}(${esc(hit.market)})</div>
+    <div class="dmeta">${r.live ? "即時診斷 · 股價資料至" : "資料日期"} ${esc(state.date || r.date || "")}(${esc(mk)})${r.live && r.fundamental?.metrics?.period ? ` · 財報 ${esc(r.fundamental.metrics.period)}` : ""}</div>
   </article>`;
 }
 
-/* ------------------------------------------------------------ 線上執行(GitHub Actions)
-   靜態網頁只能透過 GitHub API 觸發 workflow,需要使用者自己的 fine-grained 權杖
-   (只限這個 repo、Actions 讀寫)。權杖只存在這個瀏覽器的 localStorage,只會送到 api.github.com。 */
-
-const GH = {
-  KEY: "stock-screener.github-token", RUN: "stock-screener.pending-run",
-  get token() { try { return localStorage.getItem(this.KEY) || ""; } catch { return ""; } },
-  save(t) { try { t ? localStorage.setItem(this.KEY, t) : localStorage.removeItem(this.KEY); } catch {} },
-  get pending() { try { return JSON.parse(localStorage.getItem(this.RUN) || "null"); } catch { return null; } },
-  set pending(v) { try { v ? localStorage.setItem(this.RUN, JSON.stringify(v)) : localStorage.removeItem(this.RUN); } catch {} },
-  async api(path, opt = {}) {
-    const res = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
-      ...opt, cache: "no-store",
-      headers: {Accept: opt.raw ? "application/vnd.github.raw+json" : "application/vnd.github+json",
-                "X-GitHub-Api-Version": "2022-11-28", Authorization: `Bearer ${this.token}`,
-                ...(opt.body ? {"Content-Type": "application/json"} : {})},
-    });
-    if (!res.ok) {
-      const why = {401: "權杖無效或已過期", 403: "權杖沒有這個 repo 的 Actions 讀寫權限(或已達 API 上限)",
-                   404: "找不到 repo 或 workflow(權杖沒有授權這個 repo?)", 422: "workflow 參數不正確"}[res.status];
-      throw new Error(why || `GitHub API 錯誤 ${res.status}`);
-    }
-    return res.status === 204 ? null : opt.raw ? res.text() : res.json();
-  },
-};
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const runUrl = () => `https://github.com/${REPO}/actions/workflows/diagnose.yml`;
-
-function steps(state) {
-  const names = [["sent", "已送出"], ["queued", "排隊中"], ["in_progress", "執行中(抓資料、評分、發布網頁)"], ["completed", "完成"]];
-  const idx = names.findIndex(n => n[0] === state.stage);
-  return `<ol class="steps">${names.map(([k, label], i) => `<li class="${state.failed && i === idx ? "fail" : i < idx || state.stage === "completed" && !state.failed ? "done" : i === idx ? "now" : ""}">${i < idx || (state.stage === "completed" && !state.failed) ? "✓" : i === idx ? "●" : "○"} ${label}</li>`).join("")}</ol>`;
+async function diagnoseLive(res) {
+  const m = DATA.markets.find(x => x.key === res.market);
+  return LIVE.diagnose({
+    market: res.market, symbol: res.sym, name: res.name, industry: res.industry, cfg: CFG,
+    universe: m ? m.rows : [], marketName: m ? m.name : CFG.markets[res.market].name,
+    useChip: !(m && m.chip_note), usFundamentals: loadUsFund,
+  });
 }
 
-function showRun(state) {
-  const box = document.getElementById("runbox");
-  if (!box) return;
-  box.hidden = false;
-  const secs = state.start ? Math.round((Date.now() - state.start) / 1000) : 0;
-  box.innerHTML = `<div><b>線上診斷:</b>${esc(state.stocks)}</div>${steps(state)}
-    <div class="${state.failed ? "msg-err" : state.stage === "completed" ? "msg-ok" : ""}">${esc(state.msg || "")}${secs && state.stage !== "completed" ? `(已 ${secs} 秒)` : ""}
-    ${state.url ? ` <a href="${esc(state.url)}" target="_blank" rel="noopener">查看執行紀錄</a>` : ""}</div>`;
-}
-
-async function refreshDiag() {
-  const text = await GH.api("/contents/reports/stocks/diagnoses.json?ref=main", {raw: true});
-  Object.assign(DIAG, JSON.parse(text));
-}
-
-async function follow(state) {
-  // 1) 找到剛送出的那次執行;2) 等它完成;3) 讀取最新的診斷結果
-  GH.pending = state;
-  try {
-    for (let i = 0; !state.id && i < 24; i++) {
-      const runs = await GH.api("/actions/workflows/diagnose.yml/runs?event=workflow_dispatch&per_page=10");
-      const hit = runs.workflow_runs.find(r => Date.parse(r.created_at) >= state.start - 20000);
-      if (hit) { state.id = hit.id; state.url = hit.html_url; GH.pending = state; break; }
-      state.msg = "等待 GitHub 建立執行…"; showRun(state); await sleep(5000);
-    }
-    if (!state.id) throw new Error("找不到剛送出的執行,請到 GitHub Actions 查看");
-    for (;;) {
-      const run = await GH.api(`/actions/runs/${state.id}`);
-      state.stage = run.status === "completed" ? "completed" : run.status === "queued" || run.status === "waiting" || run.status === "pending" ? "queued" : "in_progress";
-      if (run.status === "completed") {
-        if (run.conclusion !== "success") { state.failed = true; state.msg = `執行未成功(${run.conclusion}),請查看執行紀錄`; break; }
-        state.msg = "讀取診斷結果…"; showRun(state);
-        await refreshDiag();
-        state.msg = "完成,結果已更新在下方。網頁也已重新發布。";
-        break;
-      }
-      state.msg = state.stage === "queued" ? "排隊中…" : "執行中…";
-      showRun(state);
-      if (Date.now() - state.start > 20 * 60 * 1000) throw new Error("超過 20 分鐘仍未完成,請到 GitHub Actions 查看");
-      await sleep(10000);
-    }
-  } catch (err) {
-    state.failed = true; state.msg = err.message;
-  }
-  GH.pending = null;
-  showRun(state);
-  if (!state.failed) {
-    const q = document.getElementById("dq");
-    if (q) { q.value = state.query; q.form.requestSubmit(); }
-  }
-  setBusy(false);
-}
-
-function setBusy(b) {
-  const btn = document.getElementById("runbtn");
-  if (btn) { btn.disabled = b; btn.textContent = b ? "診斷執行中…" : "線上執行診斷"; }
-}
-
-async function runOnline(text) {
-  const toks = [...new Set(text.split(/[,\s,、;;/|]+/).map(t => t.trim()).filter(Boolean))];
-  const box = document.getElementById("runbox");
-  if (!toks.length) { box.hidden = false; box.innerHTML = '<span class="msg-err">請先輸入股票代號或名稱。</span>'; return; }
-  if (!REPO) { box.hidden = false; box.innerHTML = '<span class="msg-err">這個網頁沒有設定 GitHub repo,無法線上執行。</span>'; return; }
-  if (!GH.token) {
-    toggleToken(true);
-    box.hidden = false; box.innerHTML = '<span class="msg-err">請先在下方設定 GitHub 權杖(只需設定一次)。</span>'; return;
-  }
-  // 能確定代號的送代號(例如「台積電」→ 2330.TW),其餘原樣送出,由 workflow 解析
-  const stocks = toks.map(t => { const r = resolveToken(t); return r.sure ? r.sym : t; }).join(" ");
-  const state = {stocks, query: toks.join(" "), stage: "sent", start: Date.now(), msg: "送出中…"};
-  setBusy(true); showRun(state);
-  try {
-    await GH.api("/actions/workflows/diagnose.yml/dispatches", {method: "POST", body: JSON.stringify({ref: "main", inputs: {stocks}})});
-  } catch (err) {
-    state.failed = true; state.msg = err.message; showRun(state); setBusy(false); return;
-  }
-  state.msg = "已送出,等待 GitHub 開始執行…";
-  follow(state);
-}
-
-function tokenPanel() {
-  const has = !!GH.token;
-  return `<div class="tokbox" id="tokbox" hidden><h3>${has ? "GitHub 權杖已設定,可在這裡變更或清除" : "設定 GitHub 權杖(線上執行診斷需要,只需設定一次)"}</h3>
-    <ol>
-      <li>開啟 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → 建立 fine-grained 權杖</a>,有效期限依需要設定。</li>
-      <li>Repository access 選 <b>Only select repositories</b>,只勾 <b>${esc(REPO || "這個 repo")}</b>。</li>
-      <li>Permissions → Repository permissions → <b>Actions</b> 設為 <b>Read and write</b>(其他不用開)。</li>
-      <li>按 Generate token,把權杖貼到下面並儲存。</li>
-    </ol>
-    <p>權杖只存在這個瀏覽器,只會送到 api.github.com 用來啟動「個股診斷」與讀取結果。共用電腦請用完按「清除」。</p>
-    <div class="tokrow"><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub 權杖">
-      <button class="btn ghost" type="button" id="toksave">儲存並測試</button><button class="btn ghost" type="button" id="tokclear">清除</button></div>
-    <div id="tokmsg"></div></div>`;
-}
-
-function tokLabel() {
-  const b = document.getElementById("tokbtn");
-  if (b) { b.textContent = GH.token ? "⚙ 權杖已設定" : "⚙ 權杖設定"; b.classList.toggle("on", !!GH.token); }
-}
-
-function toggleToken(open) {
-  const box = document.getElementById("tokbox"), b = document.getElementById("tokbtn");
-  box.hidden = open === undefined ? !box.hidden : !open;
-  b.setAttribute("aria-expanded", String(!box.hidden));
-  if (!box.hidden) document.getElementById("tok").focus();
-}
-
-function bindToken() {
-  document.getElementById("tokbtn").onclick = () => toggleToken();
-  tokLabel();
-  const msg = document.getElementById("tokmsg");
-  document.getElementById("toksave").onclick = async () => {
-    const t = document.getElementById("tok").value.trim();
-    if (!t) { msg.innerHTML = '<span class="msg-err">請貼上權杖。</span>'; return; }
-    const old = GH.token; GH.save(t);
-    msg.textContent = "測試中…";
+let runId = 0;
+async function runDiag(text) {
+  const id = ++runId;
+  const toks = tokens(text).slice(0, 10);
+  history.replaceState(null, "", "#diag" + (toks.length ? "=" + encodeURIComponent(toks.join(" ")) : ""));
+  const box = document.getElementById("dres");
+  const list = toks.map(t => ({tok: t, res: resolveToken(t)}));
+  box.innerHTML = list.map((x, i) => `<div id="dc${i}">${dcard(x.res, x.tok, {loading: !x.res.error})}</div>`).join("") +
+    (tokens(text).length > 10 ? '<p class="hint">一次最多診斷 10 檔。</p>' : "");
+  const btn = document.querySelector("#df button[type=submit]");
+  btn.disabled = true; btn.textContent = "診斷中…";
+  for (let i = 0; i < list.length; i++) {             // 一次一檔,避免同時大量請求
+    const {tok, res} = list[i];
+    if (res.error) continue;
+    let html;
     try {
-      await GH.api("/actions/workflows/diagnose.yml");
-      document.getElementById("tok").value = "";
-      msg.innerHTML = '<span class="msg-ok">✓ 權杖可以使用,已儲存在這個瀏覽器。</span>';
-      tokLabel();
+      const row = await diagnoseLive(res);
+      html = dcard(res, tok, {row, date: row.date});
     } catch (err) {
-      GH.save(old);
-      msg.innerHTML = `<span class="msg-err">✕ ${esc(err.message)},未儲存。</span>`;
+      const old = stored(res.sym);
+      html = dcard(res, tok, old ? {row: old.row, date: old.date, error: err.message} : {error: err.message});
     }
-  };
-  document.getElementById("tokclear").onclick = () => {
-    GH.save(""); msg.innerHTML = '<span class="msg-ok">已清除。</span>';
-    tokLabel();
-  };
+    if (id !== runId) return;
+    document.getElementById("dc" + i).innerHTML = html;
+  }
+  btn.disabled = false; btn.textContent = "診斷";
 }
 
 function renderDiag(q = "") {
   const recent = Object.entries(DIAG).sort((a, b) => (b[1].requested || b[1].date).localeCompare(a[1].requested || a[1].date)).slice(0, 24);
+  const examples = ["台積電", "2454", "長榮", "AAPL", "輝達", "microsoft"];
   document.getElementById("market").innerHTML = `
     <section><h2>個股診斷</h2>
       <form class="diag-form" id="df"><input id="dq" type="search" value="${esc(q)}" placeholder="輸入股票代號或公司名稱,例如:2330 聯發科 AAPL 輝達" aria-label="股票代號或公司名稱">
-        <button class="btn" type="submit">診斷</button>
-        ${REPO ? '<button class="btn ghost" type="button" id="runbtn" title="用 GitHub Actions 抓最新資料重新診斷">線上執行診斷</button><button class="btn ghost" type="button" id="tokbtn" aria-controls="tokbox" aria-expanded="false" title="設定啟動線上診斷用的 GitHub 權杖">⚙ 權杖設定</button>' : ""}</form>
-      <p class="hint">可一次輸入多檔(以空白或逗號分隔)。「診斷」立即顯示已有的結果(每日選股範圍內與診斷過的股票);「線上執行診斷」用 GitHub Actions 抓最新資料重新評分,約 2–3 分鐘,任何台股或美股都可以。</p>
-      ${REPO ? tokenPanel() : ""}
-      <div class="runbox" id="runbox" hidden aria-live="polite"></div>
+        <button class="btn" type="submit">診斷</button></form>
+      <p class="hint">台股、美股都可以,可一次輸入多檔(以空白或逗號分隔)。按「診斷」會即時抓取最新股價、財報${CFG.markets?.tw ? "與台股籌碼" : ""}資料,用與每日選股相同的規則評分,每檔約 2–5 秒,不需要登入。
+        試試看:${examples.map(e => `<a href="#diag=${encodeURIComponent(e)}">${esc(e)}</a>`).join(" ")}</p>
       ${recent.length ? `<div class="recent">最近診斷:${recent.map(([s, e]) => `<button data-s="${esc(s)}">${esc(e.row.name)}</button>`).join("")}</div>` : ""}
       <div class="dcards" id="dres"></div>
     </section>`;
-  const run = text => {
-    const toks = [...new Set(text.split(/[,\s,、;;/|]+/).map(t => t.trim()).filter(Boolean))];
-    history.replaceState(null, "", "#diag" + (toks.length ? "=" + encodeURIComponent(toks.join(" ")) : ""));
-    document.getElementById("dres").innerHTML = toks.map(t => dcard(resolveToken(t), t)).join("");
-  };
-  document.getElementById("df").onsubmit = e => { e.preventDefault(); run(document.getElementById("dq").value); };
-  document.querySelectorAll(".recent button").forEach(b => b.onclick = () => { document.getElementById("dq").value = b.dataset.s; run(b.dataset.s); });
-  if (REPO) {
-    bindToken();
-    document.getElementById("runbtn").onclick = () => runOnline(document.getElementById("dq").value);
-    const p = GH.pending;                       // 重新整理頁面後接續追蹤進行中的執行
-    if (p && Date.now() - p.start < 30 * 60 * 1000 && GH.token) {
-      if (!q) document.getElementById("dq").value = p.query;
-      setBusy(true); showRun(p); follow(p);
-    } else GH.pending = null;
-  }
-  if (q) run(q);
-  else if (!GH.pending) document.getElementById("dq").focus();
+  const input = document.getElementById("dq");
+  document.getElementById("df").onsubmit = e => { e.preventDefault(); runDiag(input.value); };
+  document.querySelectorAll(".recent button").forEach(b => b.onclick = () => { input.value = b.dataset.s; runDiag(b.dataset.s); });
+  if (q) runDiag(q);
+  else input.focus();
 }
 init();
 </script>

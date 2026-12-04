@@ -1,0 +1,61 @@
+name: 更新美股財務資料
+# 網頁的「個股診斷」在瀏覽器裡即時評分,但瀏覽器無法直接向 Yahoo 取資料,
+# 所以美股的財務指標由這裡每天更新到 data/stock_screener/us_fundamentals.json(市值約 50 億美元以上,
+# 每次更新最舊的一批,約一週輪完一遍),再重新發布網頁。台股資料由瀏覽器直接向 FinMind 取得,不需要這一步。
+
+on:
+  schedule:
+    - cron: "17 9 * * 1-6"     # 台灣時間 17:17
+  workflow_dispatch:
+    inputs:
+      max:
+        description: "本次最多更新幾檔"
+        default: "400"
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: us-fundamentals
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Update
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          MAX: ${{ inputs.max || '400' }}
+        run: python -m stock_screener us-fundamentals --max "$MAX" --minutes 40
+      - name: Commit
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/stock_screener/us_fundamentals.json
+          git diff --cached --quiet || git commit -m "stocks: 美股財務資料 $(TZ=Asia/Taipei date '+%F')"
+          for i in 1 2 3 4; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break
+            sleep $((i * 5))
+          done
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: run
+    uses: ./.github/workflows/pages.yml
+    with:
+      ref: ${{ needs.run.outputs.sha }}
+    secrets: inherit

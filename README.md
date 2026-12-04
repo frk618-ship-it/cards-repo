@@ -67,11 +67,16 @@ reports/stocks/YYYY-MM-DD.md / .json、GitHub Pages
 
 三種用法:
 
-1. **網頁**「個股診斷」分頁:
-   - 「診斷」:每日選股範圍內與診斷過的股票立即顯示結果。網址可分享,例如 `…/#diag=2330 AAPL`。
-   - 「線上執行診斷」:直接在網頁上啟動下面的 GitHub Actions「個股診斷」,顯示進度(已送出 → 排隊中 → 執行中 → 完成),完成後結果自動出現在頁面上(約 2–3 分鐘),任何台股或美股都可以;重新整理頁面也會接續追蹤。
-   - 第一次使用要設定 GitHub 權杖(靜態網頁只能透過 GitHub API 啟動 workflow):到 GitHub 建立 **fine-grained 權杖**,Repository access 只選這個 repo,Permissions 只開 **Actions: Read and write**,按頁面上「線上執行診斷」旁的「⚙ 權杖設定」按鈕,貼上並儲存。權杖只存在該瀏覽器的 localStorage,只會送到 `api.github.com`;共用電腦用完請按「清除」。沒有權杖的訪客仍可用「診斷」查看既有結果。
-2. **GitHub Actions**:Actions →「個股診斷」→ Run workflow,在「股票」欄輸入代號或名稱。結果會顯示在該次執行的 Summary,並存進 `reports/stocks/diagnoses.json`、重新發布網頁;之後每天的選股排程也會自動更新這些股票的診斷。
+1. **網頁**「個股診斷」分頁(給一般使用者,不需要 GitHub 帳號、權杖或任何設定):輸入代號或名稱按「診斷」,
+   瀏覽器會即時抓最新資料、用同一套規則評分,每檔約 2–5 秒,任何上市櫃台股或美股都可以。網址可分享,例如 `…/#diag=2330 AAPL`。
+   - 程式是 `stock_screener/live.js`(純 JavaScript,建置網頁時內嵌),與 Python 版的評分由 `tests/test_live_js.py` 比對,確保一致。
+   - 台股:直接向 FinMind 公開 API 取得日 K(依除權息還原)、季報(近四季 TTM)、本益比 / 殖利率、三大法人、融資、外資持股。
+     免金鑰每位訪客每小時約 300 次請求,一檔台股約 10 次,約可診斷 30 檔;超過時改顯示已存的結果並提示稍後再試。
+   - 美股:股價即時向 FinMind 取得;財務指標因瀏覽器無法直接向 Yahoo 取資料,由 GitHub Actions「更新美股財務資料」
+     (`.github/workflows/us-fundamentals.yml`)每天更新到 `data/stock_screener/us_fundamentals.json`,範圍是市值約 50 億美元以上的公司
+     (約 1,400 檔,每次更新最舊的 400 檔)。範圍外的美股只能評估技術面。
+   - 即時診斷的台股財務指標來自 FinMind 季報,每日精選則用 Yahoo 的財務資料,兩者分數可能略有差異。
+2. **GitHub Actions**(管理者):Actions →「個股診斷」→ Run workflow,在「股票」欄輸入代號或名稱。結果會顯示在該次執行的 Summary,並存進 `reports/stocks/diagnoses.json`(網頁上的「最近診斷」);之後每天的選股排程也會自動更新這些股票的診斷。
 3. **命令列**:`python -m stock_screener diagnose 2330 聯發科 AAPL 輝達`(加 `--save` 存進網頁用的診斷紀錄,`--json` 輸出 JSON)。
 
 ## 使用方式
@@ -86,6 +91,7 @@ python -m stock_screener run --no-chips      # 不抓台股籌碼資料
 python -m stock_screener diagnose 2330 聯發科 AAPL 輝達   # 個股診斷
 python -m stock_screener explain 2330.TW     # 查看單一股票在最近一次結果中的評分細節
 python -m stock_screener site -o site/stocks # 用最近一次結果產生網頁
+python -m stock_screener us-fundamentals --max 50   # 更新網頁即時診斷用的美股財務資料
 ```
 
 網頁(GitHub Pages 的 `https://<帳號>.github.io/<repo>/`,`/stocks/` 也導向同一頁;第一次請到 repo 的 Settings → Pages,把 Source 設為「GitHub Actions」):每個市場的精選股卡片(技術 / 財務 / 籌碼分數、關鍵指標、訊號、AI 點評)、可排序與搜尋的完整排名(含未入選原因,點股票名稱可看診斷)、近期入選紀錄與連續入選次數,以及「個股診斷」分頁。
