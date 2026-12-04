@@ -6,3 +6,5 @@ __pycache__/
 名片庫備份-*.json
 名片庫-*.csv
 名片庫-*.vcf
+# 選股網頁的本機輸出(GitHub Pages 建置時產生)
+site/
