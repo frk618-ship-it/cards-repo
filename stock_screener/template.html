@@ -112,8 +112,10 @@ footer { color: var(--muted); font-size: 12px; margin-top: 32px; }
 .dmeta { font-size: 12px; color: var(--muted); }
 .cmd { font-family: var(--mono); font-size: 13px; background: var(--page); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px; display: inline-block; }
 
-.btn.app { text-decoration: none; display: inline-flex; align-items: center; }
-.appnote { font-size: 13px; color: var(--muted); }
+.dcard.loading .sum { color: var(--muted); }
+.spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--ink); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.dwarn { font-size: 13px; color: var(--watch); }
 @media (max-width: 560px) { .sw { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .kv { grid-template-columns: repeat(2, 1fr); } .cards { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -134,7 +136,8 @@ const DIAG = /*__DIAG__*/{};
 const TWLIST = /*__TWLIST__*/[];
 const ALIASES = /*__ALIASES__*/{};
 const REPO = /*__REPO__*/"";
-const APP = /*__APP__*/"";          // 即時診斷網站(Streamlit),見 config diagnose_app_url
+const USLIST = /*__USLIST__*/[];     // [[代號, 名稱]]:有財務資料的美股
+const CFG = /*__CONFIG__*/{};        // 評分設定(與每日選股相同)
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct = (v, d = 1, sign = true) => v == null ? "—" : (sign && v > 0 ? "+" : "") + (v * 100).toFixed(d) + "%";
@@ -269,97 +272,141 @@ function render(m) {
   fill();
 }
 
-/* ------------------------------------------------------------ 個股診斷 */
+/* ------------------------------------------------------------ 個股診斷
+   在瀏覽器裡即時計算(live.js):向 FinMind 公開 API 抓最新資料,用與每日選股相同的規則評分。
+   不需要登入或權杖;每位訪客每小時約可診斷 30 檔台股。 */
+
+/*__LIVE__*/
 
 const norm = s => s.replace(/[\s\-_*()()]/g, "").replace(/臺/g, "台").toUpperCase();
-const UNIVERSE = () => DATA.markets.flatMap(m => m.rows.map(r => ({sym: r.symbol, name: r.name, long: r.long_name || ""})));
 const tsuffix = t => t === "twse" ? ".TW" : ".TWO";
+const tokens = text => [...new Set(text.split(/[,\s,、;;/|]+/).map(t => t.trim().replace(/^[(()\[「]+|[)()\]」]+$/g, "")).filter(Boolean))];
+const marketOf = sym => /\.TWO?$/.test(sym) ? "tw" : "us";
+const twRes = (s, note = "") => ({sym: s[0] + tsuffix(s[2]), name: s[1], industry: s[3] || "", market: "tw", note});
 
 function resolveToken(tok) {
-  const up = tok.toUpperCase(), known = new Set(UNIVERSE().map(u => u.sym));
+  const up = tok.toUpperCase();
+  const known = new Set(DATA.markets.flatMap(m => m.rows.map(r => r.symbol)));
   let m = up.match(/^(\d{4,6}[A-Z]?)(?:\.(TW|TWO))?$/);
   if (m) {
     const s = TWLIST.find(x => x[0] === m[1]);
-    return s ? {sym: s[0] + tsuffix(s[2]), name: s[1], sure: true} : m[2] ? {sym: up, name: m[1], sure: true} : {error: "找不到這個台股代號"};
+    if (s) return twRes(s);
+    return m[2] ? {sym: up, name: m[1], market: "tw"} : {error: "找不到這個台股代號(興櫃股票不支援)"};
   }
   if (/[㐀-鿿]/.test(tok)) {
     const k = norm(tok);
     const alias = Object.entries(ALIASES).find(([n]) => norm(n) === k);
-    if (alias) return {sym: alias[1].toUpperCase(), name: tok, sure: true};
+    if (alias) { const sym = alias[1].toUpperCase(); return {sym, name: (USLIST.find(u => u[0] === sym) || [, tok])[1], market: "us"}; }
     const named = TWLIST.map(s => [norm(s[1]), s]);
     let hits = named.filter(([n]) => n === k).map(x => x[1]);
     if (!hits.length) hits = named.filter(([n]) => n.startsWith(k)).map(x => x[1]);
     if (!hits.length) hits = named.filter(([n]) => n.includes(k)).map(x => x[1]);
     if (!hits.length) return {error: "找不到這個名稱"};
     hits.sort((a, b) => (known.has(b[0] + tsuffix(b[2])) - known.has(a[0] + tsuffix(a[2]))) || ((a[2] !== "twse") - (b[2] !== "twse")) || a[1].length - b[1].length);
-    const s = hits[0];
-    return {sym: s[0] + tsuffix(s[2]), name: s[1], sure: true, note: hits.length > 1 ? "另有相似名稱:" + hits.slice(1, 6).map(h => `${h[1]}(${h[0]})`).join("、") : ""};
+    return twRes(hits[0], hits.length > 1 ? "另有相似名稱:" + hits.slice(1, 6).map(h => `${h[1]}(${h[0]})`).join("、") : "");
   }
   const sym = up.replace(/\./g, "-");
-  const byName = [...UNIVERSE(), ...Object.entries(DIAG).map(([s, e]) => ({sym: s, name: e.row.name, long: e.row.long_name || ""}))]
-    .find(u => u.sym === sym || u.name.toUpperCase() === up || u.long.toUpperCase().includes(up));
-  return byName ? {sym: byName.sym, name: byName.name, sure: true} : {sym, name: sym};
+  const ticker = USLIST.find(u => u[0] === sym);
+  if (ticker) return {sym, name: ticker[1], market: "us"};
+  const k = norm(tok);
+  const byName = USLIST.filter(u => norm(u[1]).startsWith(k)).sort((a, b) => a[1].length - b[1].length)[0]
+    || USLIST.find(u => norm(u[1]).includes(k));
+  if (byName && (k.length >= 3 || !/^[A-Z]{1,5}$/.test(sym))) return {sym: byName[0], name: byName[1], market: "us"};
+  if (/^[A-Z]{1,5}(-[A-Z]{1,2})?$/.test(sym)) return {sym, name: sym, market: "us"};
+  return {error: "找不到這檔股票"};
 }
 
-function lookup(sym) {
-  const e = DIAG[sym];
-  if (e && e.date >= DATA.date) return {row: e.row, date: e.date, market: mname(e.market)};   // 線上診斷的結果較新
+let usFund = null;
+const loadUsFund = () => usFund ||= fetch("us_fundamentals.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
+
+function stored(sym) {
   for (const m of DATA.markets) {
     const r = m.rows.find(x => x.symbol === sym);
-    if (r && r.diagnosis) return {row: r, date: DATA.date, market: m.name};
+    if (r && r.diagnosis) return {row: r, date: DATA.date};
   }
-  return e ? {row: e.row, date: e.date, market: mname(e.market)} : null;
+  const e = DIAG[sym];
+  return e ? {row: e.row, date: e.date} : null;
 }
-const mname = k => (DATA.markets.find(m => m.key === k) || {}).name || k;
 
-function dcard(res, tok) {
-  if (res.error) return `<article class="dcard"><div class="hd"><span class="badge na">? 找不到</span><b>${esc(tok)}</b></div><div class="sum">${esc(res.error)}。台股可改輸入代號,美股可輸入代號或英文名稱。</div></article>`;
-  const hit = lookup(res.sym);
-  if (!hit) {
-    return `<article class="dcard"><div class="hd"><span class="badge na">? 尚未診斷</span><b>${esc(res.name)}</b><span class="sym">${esc(res.sym)}</span></div>
-      <div class="sum">這檔股票不在每日選股範圍內,也還沒有人診斷過。${APP ? `<a href="${esc(appLink(tok))}" target="_blank" rel="noopener">按這裡立即診斷 →</a>(約 10–20 秒)` : ""}</div></article>`;
-  }
-  const r = hit.row, d = r.diagnosis, [klass, icon] = LEVEL[d.level] || LEVEL["資料不足"];
+function dcard(res, tok, state = {}) {
+  if (res.error) return `<article class="dcard"><div class="hd"><span class="badge na">? 找不到</span><b>${esc(tok)}</b></div><div class="sum">${esc(res.error)}。台股可輸入代號或中文名稱,美股可輸入代號或英文名稱。</div></article>`;
+  if (state.loading) return `<article class="dcard loading"><div class="hd"><span class="badge na">…</span><b>${esc(res.name)}</b><span class="sym">${esc(res.sym)}</span></div>
+    <div class="sum"><span class="spin"></span>正在抓取最新股價、財報${res.market === "tw" ? "與籌碼" : ""}資料並評分…</div></article>`;
+  const r = state.row;
+  if (!r) return `<article class="dcard"><div class="hd"><span class="badge na">? 無法診斷</span><b>${esc(res.name)}</b><span class="sym">${esc(res.sym)}</span></div>
+    <div class="sum">${esc(state.error || "沒有資料")}</div></article>`;
+  const d = r.diagnosis, [klass, icon] = LEVEL[d.level] || LEVEL["資料不足"];
   const li = xs => xs.length ? xs.map(x => `<li>${esc(x.label)} <b>${esc(x.value)}</b> <span>(${esc(x.section)})</span></li>`).join("") : "<li><span>無</span></li>";
-  const chips = chipsHtml(r);
+  const chips = chipsHtml(r), mk = CFG.markets?.[res.market]?.name || "";
+  const noFund = res.market === "us" && r.fundamental?.score == null;
   return `<article class="dcard">
     <div class="hd"><span class="badge ${klass}">${icon} ${esc(d.level)}</span><span class="nm" style="font-weight:700;font-size:18px">${esc(r.name)}</span>
       <span class="sym">${esc(r.symbol)}</span><span class="sub" style="margin:0">${esc(r.industry || r.sector || "")}</span>
       <span class="total" style="margin-left:auto;font:600 26px var(--mono)" title="綜合分數">${num(r.score)}</span></div>
     ${res.note ? `<div class="dmeta">${esc(res.note)}</div>` : ""}
-    <div class="sum">${esc(d.summary)}${r.pick && hit.date === DATA.date ? " 名列今日精選。" : ""}</div>
+    ${state.error ? `<div class="dwarn">即時資料暫時無法取得(${esc(state.error)}),以下是 ${esc(state.date)} 的結果。</div>` : ""}
+    <div class="sum">${esc(d.summary)}${r.pick && !r.live && state.date === DATA.date ? " 名列今日精選。" : ""}</div>
+    ${noFund ? `<div class="dwarn">這檔美股不在財務資料範圍內(市值約 50 億美元以上的公司),只能評估技術面,因此無法判定。</div>` : ""}
     <div class="meters">${meters(r)}</div>
     <div class="sw"><div><h3>優勢</h3><ul>${li(d.strengths)}</ul></div><div><h3>弱點</h3><ul>${li(d.weaknesses)}</ul></div></div>
     ${chips ? `<div class="chips">${chips}</div>` : ""}
-    <div class="dmeta">資料日期 ${esc(hit.date)}(${esc(hit.market)})${APP ? ` · <a href="${esc(appLink(r.symbol.replace(/\.TWO?$/, "")))}" target="_blank" rel="noopener">用最新資料重新診斷</a>` : ""}</div>
+    <div class="dmeta">${r.live ? "即時診斷 · 股價資料至" : "資料日期"} ${esc(state.date || r.date || "")}(${esc(mk)})${r.live && r.fundamental?.metrics?.period ? ` · 財報 ${esc(r.fundamental.metrics.period)}` : ""}</div>
   </article>`;
 }
 
-const appLink = q => APP ? APP.replace(/\/+$/, "") + "/?q=" + encodeURIComponent(q) : "";
-const tokens = text => [...new Set(text.split(/[,\s,、;;/|]+/).map(t => t.trim()).filter(Boolean))];
+async function diagnoseLive(res) {
+  const m = DATA.markets.find(x => x.key === res.market);
+  return LIVE.diagnose({
+    market: res.market, symbol: res.sym, name: res.name, industry: res.industry, cfg: CFG,
+    universe: m ? m.rows : [], marketName: m ? m.name : CFG.markets[res.market].name,
+    useChip: !(m && m.chip_note), usFundamentals: loadUsFund,
+  });
+}
+
+let runId = 0;
+async function runDiag(text) {
+  const id = ++runId;
+  const toks = tokens(text).slice(0, 10);
+  history.replaceState(null, "", "#diag" + (toks.length ? "=" + encodeURIComponent(toks.join(" ")) : ""));
+  const box = document.getElementById("dres");
+  const list = toks.map(t => ({tok: t, res: resolveToken(t)}));
+  box.innerHTML = list.map((x, i) => `<div id="dc${i}">${dcard(x.res, x.tok, {loading: !x.res.error})}</div>`).join("") +
+    (tokens(text).length > 10 ? '<p class="hint">一次最多診斷 10 檔。</p>' : "");
+  const btn = document.querySelector("#df button[type=submit]");
+  btn.disabled = true; btn.textContent = "診斷中…";
+  for (let i = 0; i < list.length; i++) {             // 一次一檔,避免同時大量請求
+    const {tok, res} = list[i];
+    if (res.error) continue;
+    let html;
+    try {
+      const row = await diagnoseLive(res);
+      html = dcard(res, tok, {row, date: row.date});
+    } catch (err) {
+      const old = stored(res.sym);
+      html = dcard(res, tok, old ? {row: old.row, date: old.date, error: err.message} : {error: err.message});
+    }
+    if (id !== runId) return;
+    document.getElementById("dc" + i).innerHTML = html;
+  }
+  btn.disabled = false; btn.textContent = "診斷";
+}
 
 function renderDiag(q = "") {
   const recent = Object.entries(DIAG).sort((a, b) => (b[1].requested || b[1].date).localeCompare(a[1].requested || a[1].date)).slice(0, 24);
+  const examples = ["台積電", "2454", "長榮", "AAPL", "輝達", "microsoft"];
   document.getElementById("market").innerHTML = `
     <section><h2>個股診斷</h2>
       <form class="diag-form" id="df"><input id="dq" type="search" value="${esc(q)}" placeholder="輸入股票代號或公司名稱,例如:2330 聯發科 AAPL 輝達" aria-label="股票代號或公司名稱">
-        <button class="btn" type="submit">診斷</button>
-        ${APP ? `<a class="btn ghost app" id="applink" href="${esc(APP)}" target="_blank" rel="noopener" title="開啟即時診斷網站,任何台股或美股都可以">⚡ 即時診斷</a>` : ""}</form>
-      <p class="hint">可一次輸入多檔(以空白或逗號分隔)。「診斷」立即顯示這裡已有的結果(每日選股範圍內與診斷過的股票)${APP ? ";「⚡ 即時診斷」開啟線上診斷網站,抓最新資料重新評分,任何台股或美股都可以,約 10–20 秒,不需要登入或設定" : ""}。</p>
+        <button class="btn" type="submit">診斷</button></form>
+      <p class="hint">台股、美股都可以,可一次輸入多檔(以空白或逗號分隔)。按「診斷」會即時抓取最新股價、財報${CFG.markets?.tw ? "與台股籌碼" : ""}資料,用與每日選股相同的規則評分,每檔約 2–5 秒,不需要登入。
+        試試看:${examples.map(e => `<a href="#diag=${encodeURIComponent(e)}">${esc(e)}</a>`).join(" ")}</p>
       ${recent.length ? `<div class="recent">最近診斷:${recent.map(([s, e]) => `<button data-s="${esc(s)}">${esc(e.row.name)}</button>`).join("")}</div>` : ""}
       <div class="dcards" id="dres"></div>
     </section>`;
-  const input = document.getElementById("dq"), app = document.getElementById("applink");
-  const sync = () => { if (app) app.href = input.value.trim() ? appLink(tokens(input.value).join(" ")) : APP; };
-  input.oninput = sync; sync();
-  const run = text => {
-    const toks = tokens(text);
-    history.replaceState(null, "", "#diag" + (toks.length ? "=" + encodeURIComponent(toks.join(" ")) : ""));
-    document.getElementById("dres").innerHTML = toks.map(t => dcard(resolveToken(t), t)).join("");
-  };
-  document.getElementById("df").onsubmit = e => { e.preventDefault(); run(input.value); sync(); };
-  document.querySelectorAll(".recent button").forEach(b => b.onclick = () => { input.value = b.dataset.s; run(b.dataset.s); sync(); });
-  if (q) run(q);
+  const input = document.getElementById("dq");
+  document.getElementById("df").onsubmit = e => { e.preventDefault(); runDiag(input.value); };
+  document.querySelectorAll(".recent button").forEach(b => b.onclick = () => { input.value = b.dataset.s; runDiag(b.dataset.s); });
+  if (q) runDiag(q);
   else input.focus();
 }
 init();

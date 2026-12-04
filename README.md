@@ -65,21 +65,19 @@ reports/stocks/YYYY-MM-DD.md / .json、GitHub Pages
 
 每檔會列出綜合與各面向分數、勝過選股範圍內多少比例的股票、最多 5 項優勢與弱點(附原始數值),以及技術與籌碼訊號。
 
-四種用法:
+三種用法:
 
-1. **即時診斷網站**(給一般使用者,不需要 GitHub 帳號或任何設定):打開網址、輸入代號或名稱、按「🔍 開始診斷」,約 10–20 秒出結果,任何台股或美股都可以。網址可直接帶股票分享,例如 `https://stock-screener.streamlit.app/?q=台積電 AAPL`。程式是 repo 根目錄的 `app.py`(Streamlit),部署方式見下方〈部署即時診斷網站〉。
-2. **網頁**「個股診斷」分頁:「診斷」立即顯示每日選股範圍內與診斷過的股票;「⚡ 即時診斷」按鈕與每張卡片的「用最新資料重新診斷」會連到上面的即時診斷網站(網址設定在 `config/stock_screener.yaml` 的 `diagnose_app_url`)。網址可分享,例如 `…/#diag=2330 AAPL`。
-3. **GitHub Actions**(管理者):Actions →「個股診斷」→ Run workflow,在「股票」欄輸入代號或名稱。結果會顯示在該次執行的 Summary,並存進 `reports/stocks/diagnoses.json`、重新發布網頁;之後每天的選股排程也會自動更新這些股票的診斷。
-4. **命令列**:`python -m stock_screener diagnose 2330 聯發科 AAPL 輝達`(加 `--save` 存進網頁用的診斷紀錄,`--json` 輸出 JSON)。
-
-### 部署即時診斷網站(一次性,免費)
-
-1. 到 [share.streamlit.io](https://share.streamlit.io) 用 GitHub 登入,按 **Create app** →「Deploy a public app from GitHub」。
-2. Repository 選 `frk618-ship-it/stock-screener`,Branch `main`,Main file path `app.py`。
-3. App URL 填 `stock-screener`(得到 `https://stock-screener.streamlit.app`;若被占用,改用其他名稱並同步修改 `diagnose_app_url`)。
-4. Advanced settings → Python 3.12;Secrets 可選填 `FINMIND_TOKEN = "…"`(提高台股籌碼資料的請求上限)。按 Deploy。
-
-之後 push 到 main 會自動更新。同一檔股票的結果快取 1 小時。本機測試:`streamlit run app.py`。
+1. **網頁**「個股診斷」分頁(給一般使用者,不需要 GitHub 帳號、權杖或任何設定):輸入代號或名稱按「診斷」,
+   瀏覽器會即時抓最新資料、用同一套規則評分,每檔約 2–5 秒,任何上市櫃台股或美股都可以。網址可分享,例如 `…/#diag=2330 AAPL`。
+   - 程式是 `stock_screener/live.js`(純 JavaScript,建置網頁時內嵌),與 Python 版的評分由 `tests/test_live_js.py` 比對,確保一致。
+   - 台股:直接向 FinMind 公開 API 取得日 K(依除權息還原)、季報(近四季 TTM)、本益比 / 殖利率、三大法人、融資、外資持股。
+     免金鑰每位訪客每小時約 300 次請求,一檔台股約 10 次,約可診斷 30 檔;超過時改顯示已存的結果並提示稍後再試。
+   - 美股:股價即時向 FinMind 取得;財務指標因瀏覽器無法直接向 Yahoo 取資料,由 GitHub Actions「更新美股財務資料」
+     (`.github/workflows/us-fundamentals.yml`)每天更新到 `data/stock_screener/us_fundamentals.json`,範圍是市值約 50 億美元以上的公司
+     (約 1,400 檔,每次更新最舊的 400 檔)。範圍外的美股只能評估技術面。
+   - 即時診斷的台股財務指標來自 FinMind 季報,每日精選則用 Yahoo 的財務資料,兩者分數可能略有差異。
+2. **GitHub Actions**(管理者):Actions →「個股診斷」→ Run workflow,在「股票」欄輸入代號或名稱。結果會顯示在該次執行的 Summary,並存進 `reports/stocks/diagnoses.json`(網頁上的「最近診斷」);之後每天的選股排程也會自動更新這些股票的診斷。
+3. **命令列**:`python -m stock_screener diagnose 2330 聯發科 AAPL 輝達`(加 `--save` 存進網頁用的診斷紀錄,`--json` 輸出 JSON)。
 
 ## 使用方式
 
@@ -93,6 +91,7 @@ python -m stock_screener run --no-chips      # 不抓台股籌碼資料
 python -m stock_screener diagnose 2330 聯發科 AAPL 輝達   # 個股診斷
 python -m stock_screener explain 2330.TW     # 查看單一股票在最近一次結果中的評分細節
 python -m stock_screener site -o site/stocks # 用最近一次結果產生網頁
+python -m stock_screener us-fundamentals --max 50   # 更新網頁即時診斷用的美股財務資料
 ```
 
 網頁(GitHub Pages 的 `https://<帳號>.github.io/<repo>/`,`/stocks/` 也導向同一頁;第一次請到 repo 的 Settings → Pages,把 Source 設為「GitHub Actions」):每個市場的精選股卡片(技術 / 財務 / 籌碼分數、關鍵指標、訊號、AI 點評)、可排序與搜尋的完整排名(含未入選原因,點股票名稱可看診斷)、近期入選紀錄與連續入選次數,以及「個股診斷」分頁。

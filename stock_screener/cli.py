@@ -162,6 +162,12 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""),
                    help="GitHub repo(owner/name)")
 
+    u = sub.add_parser("us-fundamentals", help="更新網頁即時診斷用的美股財務資料(Yahoo,每次更新最舊的一批)")
+    u.add_argument("--data-dir", default="data/stock_screener")
+    u.add_argument("--min-cap", type=float, default=5e9, help="市值下限(美元),預設 50 億")
+    u.add_argument("--max", type=int, default=300, help="本次最多更新幾檔")
+    u.add_argument("--minutes", type=float, default=30, help="最多執行幾分鐘")
+
     e = sub.add_parser("explain", help="顯示單一股票在最近一次結果中的評分細節")
     e.add_argument("symbol")
     e.add_argument("-i", "--input", default="reports/stocks")
@@ -183,9 +189,12 @@ def main(argv: list[str] | None = None) -> int:
         store = load_store(Path(args.input) / "diagnoses.json")
         tw_list = load_tw_list(Path(args.data_dir) / "tw_stocks.json", None)
         cfg = load_config(args.config)
-        page = write_site(snap, Path(args.out), Path(args.input), store, tw_list, args.repo, cfg.us_aliases, cfg.app_url)
+        page = write_site(snap, Path(args.out), Path(args.input), store, tw_list, args.repo, cfg.us_aliases,
+                          us_store=_us_store(Path(args.data_dir)), cfg=cfg)
         print(f"網頁:{page}" + ("" if snap else "(尚無選股結果,輸出佔位頁)"))
         return 0
+    if args.command == "us-fundamentals":
+        return _us_fundamentals(args)
     if args.command == "explain":
         snap = load_latest(Path(args.input))
         if not snap:
@@ -233,10 +242,40 @@ def _run(p, args) -> int:
         from .page import write_site
 
         write_site(snap, Path(args.site), out, store, src.tw_list, os.environ.get("GITHUB_REPOSITORY", ""), cfg.us_aliases,
-                   cfg.app_url)
+                   us_store=_us_store(data_dir), cfg=cfg)
     _summary(snap)
     print(f"\n報告:{md}\n資料:{js}")
     return 0 if any(any(r["score"] is not None for r in m["rows"]) for m in snap["markets"]) else 1
+
+
+def _us_store(data_dir: Path) -> dict:
+    from .usfund import load
+
+    return load(data_dir / "us_fundamentals.json")
+
+
+def _us_fundamentals(args) -> int:
+    import time
+
+    from .chips import FinMindSource
+    from .data import YahooSource
+    from .usfund import refresh, universe
+
+    cfg = load_config(args.config)
+    today = datetime.now(TZ).date()
+    names = universe(FinMindSource().dataset("USStockInfo"), args.min_cap)
+    for m in cfg.markets.values():
+        if m.key == "us":
+            for s, n in m.stocks.items():
+                names.setdefault(s, n)
+    if not names:
+        print("取不到美股清單")
+        return 1
+    store = refresh(Path(args.data_dir) / "us_fundamentals.json", names, YahooSource().info, today,
+                    max_fetch=args.max, deadline=time.time() + args.minutes * 60)
+    have = sum(1 for e in store["stocks"].values() if e.get("m"))
+    print(f"美股財務資料:{have} / {len(names)} 檔有資料")
+    return 0
 
 
 def _diagnose(args) -> int:

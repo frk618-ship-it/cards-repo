@@ -147,12 +147,11 @@ def test_run_pipeline_picks_and_reports(tmp_path):
     text = render_markdown(snap)
     assert "| 1 | GOOD | 好公司 |" in text and "獲利強" in text and "整體偏多" in text and "壞公司" in text
     page = write_site(snap, tmp_path / "site" / "stocks", tmp_path / "reports", {}, TW_LIST, "me/repo",
-                      {"輝達": "NVDA"}).read_text(encoding="utf-8")
-    assert '"picks": ["GOOD"]' in page and "/*__" not in page
-    assert '["2330", "台積電", "twse"]' in page and 'const REPO = "me/repo"' in page
-    assert 'const APP = ""' in page and "github_pat" not in page
-    linked = write_site(snap, tmp_path / "linked", app_url="https://x.streamlit.app").read_text(encoding="utf-8")
-    assert 'const APP = "https://x.streamlit.app"' in linked
+                      {"輝達": "NVDA"}, cfg=cfg).read_text(encoding="utf-8")
+    assert '"picks":["GOOD"]' in page and "/*__" not in page
+    assert '["2330","台積電","twse"' in page and 'const REPO = "me/repo"' in page
+    assert "github_pat" not in page and "LIVE.diagnose" in page and '"min_score":60' in page   # 瀏覽器端即時診斷
+    assert (tmp_path / "site" / "stocks" / "us_fundamentals.json").read_text(encoding="utf-8") == "{}"
     empty = write_site(None, tmp_path / "empty").read_text(encoding="utf-8")
     assert "const DATA = null" in empty
 
@@ -377,3 +376,23 @@ def test_diagnosis_levels():
     assert diagnose_row(row(52), market, cfg, {})["level"] == "觀察"
     assert diagnose_row(row(30), market, cfg, {})["level"] == "不符合"
     assert diagnose_row(row(None), market, cfg, {})["level"] == "資料不足"
+
+
+def test_us_fundamentals_universe_and_refresh(tmp_path):
+    from stock_screener.usfund import load, page_list, refresh, universe
+
+    rows = [{"date": "2026-12-01", "stock_id": "BIG", "MarketCap": 9e11, "stock_name": "Big Corp. Common Stock"},
+            {"date": "2026-12-01", "stock_id": "BRK.B", "MarketCap": 8e11, "stock_name": "Berkshire Hathaway Inc."},
+            {"date": "2026-12-01", "stock_id": "TINY", "MarketCap": 1e8, "stock_name": "Tiny"},
+            {"date": "2019-01-01", "stock_id": "GONE", "MarketCap": 5e11, "stock_name": "Delisted"},
+            {"date": "2026-12-01", "stock_id": "SPY", "MarketCap": 0, "stock_name": "ETF"}]
+    names = universe(rows, 5e9)
+    assert list(names) == ["BIG", "BRK-B"] and names["BIG"] == "Big Corp."
+    info = {"shortName": "Big", "sector": "Technology", "returnOnEquity": 0.3, "trailingEps": 5, "currentPrice": 100,
+            "dividendRate": 2}
+    path = tmp_path / "us.json"
+    refresh(path, names, lambda s: info if s == "BIG" else {}, date(2026, 12, 4), max_fetch=1)
+    st = load(path)["stocks"]
+    assert list(st) == ["BIG"] and st["BIG"]["m"]["roe"] == 0.3 and st["BIG"]["dr"] == 2
+    refresh(path, names, lambda s: {}, date(2026, 12, 5))                       # 只抓還沒有的
+    assert set(load(path)["stocks"]) == {"BIG", "BRK-B"} and page_list(load(path))[0] == ["BIG", "Big"]

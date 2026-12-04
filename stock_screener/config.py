@@ -33,7 +33,6 @@ class Config:
     fundamentals_max_age_days: int = 3
     filters: dict = field(default_factory=dict)
     us_aliases: dict[str, str] = field(default_factory=dict)   # 中文名稱 -> 美股代號(診斷用)
-    app_url: str = ""          # 即時診斷網站(Streamlit app.py)的網址,網頁「⚡ 即時診斷」按鈕用
 
 
 def _merge(base: dict, over: dict | None) -> dict:
@@ -72,7 +71,6 @@ def parse_config(raw: dict) -> Config:
         fundamentals_max_age_days=int(raw.get("fundamentals_max_age_days", 3)),
         filters=filters,
         us_aliases={str(k): str(v) for k, v in (raw.get("us_aliases") or {}).items()},
-        app_url=str(raw.get("diagnose_app_url") or ""),
     )
 
 

@@ -1,4 +1,9 @@
-"""Static page (``site/stocks/index.html``): data embedded, so it works offline and on GitHub Pages."""
+"""Static page (``site/stocks/index.html``): data embedded, so it works offline and on GitHub Pages.
+
+The 個股診斷 tab runs ``live.js`` in the visitor's browser: it fetches prices, statements and chip data
+from FinMind's public API (no key, CORS allowed) and scores them with the same rules as the Python
+screener. US fundamentals come from ``us_fundamentals.json``, written next to the page.
+"""
 
 from __future__ import annotations
 
@@ -8,31 +13,46 @@ from pathlib import Path
 from .report import history
 
 TEMPLATE = Path(__file__).with_name("template.html")
+LIVE_JS = Path(__file__).with_name("live.js")
 
 
 def _js(o) -> str:
-    return json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
+    return json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
+def page_config(cfg) -> dict:
+    """The parts of the config the in-browser diagnosis needs."""
+    if cfg is None:
+        return {}
+    return {"min_score": cfg.min_score, "filters": cfg.filters,
+            "markets": {k: {"name": m.name, "weights": m.weights, "technical": m.technical, "fundamental": m.fundamental,
+                            "chip": m.chip, "min_avg_turnover": m.min_avg_turnover} for k, m in cfg.markets.items()}}
 
 
 def render_page(snapshot: dict | None, past: list[dict] | None = None, diagnoses: dict | None = None,
                 tw_list: list | None = None, aliases: dict | None = None, repo: str = "",
-                app_url: str = "") -> str:
+                us_list: list | None = None, config: dict | None = None) -> str:
     html = TEMPLATE.read_text(encoding="utf-8")
     for key, val in (("/*__DATA__*/null", snapshot), ("/*__HISTORY__*/[]", past or []),
                      ("/*__DIAG__*/{}", diagnoses or {}), ("/*__TWLIST__*/[]", tw_list or []),
                      ("/*__ALIASES__*/{}", aliases or {}), ('/*__REPO__*/""', repo or ""),
-                     ('/*__APP__*/""', app_url or "")):
+                     ("/*__USLIST__*/[]", us_list or []), ("/*__CONFIG__*/{}", config or {})):
         html = html.replace(key, _js(val), 1)
-    return html
+    return html.replace("/*__LIVE__*/", LIVE_JS.read_text(encoding="utf-8").replace("</", "<\\/"), 1)
 
 
 def write_site(snapshot: dict | None, out_dir: Path, reports_dir: Path | None = None, diagnoses: dict | None = None,
                tw_list: list | None = None, repo: str = "", aliases: dict | None = None,
-               app_url: str = "") -> Path:
-    """``tw_list`` and ``aliases`` let the page turn company names into codes for the 個股診斷 tab."""
+               us_store: dict | None = None, cfg=None) -> Path:
+    """``tw_list``, ``us_store`` and ``aliases`` let the page turn names into codes for the 個股診斷 tab."""
+    from .usfund import page_list
+
     out_dir.mkdir(parents=True, exist_ok=True)
     past = history(reports_dir) if reports_dir and reports_dir.exists() else []
     page = out_dir / "index.html"
-    tw = [s[:3] for s in (tw_list or [])]                     # 不需要產業別,網頁小一點
-    page.write_text(render_page(snapshot, past, diagnoses, tw, aliases, repo, app_url), encoding="utf-8")
+    tw = [s[:4] for s in (tw_list or [])]
+    us_store = us_store or {"stocks": {}}
+    page.write_text(render_page(snapshot, past, diagnoses, tw, aliases, repo, page_list(us_store), page_config(cfg)),
+                    encoding="utf-8")
+    (out_dir / "us_fundamentals.json").write_text(_js(us_store.get("stocks", {})), encoding="utf-8")
     return page
