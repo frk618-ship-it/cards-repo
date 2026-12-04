@@ -1,6 +1,6 @@
 {
  "date": "2026-12-04",
- "generated_at": "2026-12-04T13:33:29+00:00",
+ "generated_at": "2026-12-04T13:35:19+00:00",
  "settings": {
   "top_n": 10,
   "min_score": 60.0,
@@ -28,11 +28,11 @@
     "2890.TW",
     "2885.TW",
     "1303.TW",
+    "2330.TW",
     "2395.TW",
     "6505.TW",
     "3653.TW",
-    "2059.TW",
-    "2412.TW"
+    "2059.TW"
    ],
    "rows": [
     {
@@ -459,6 +459,90 @@
      "pick": true
     },
     {
+     "symbol": "2330.TW",
+     "name": "台積電",
+     "long_name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "sector": "Technology",
+     "industry": "Semiconductors",
+     "score": 70.1,
+     "technical": {
+      "bars": 486,
+      "metrics": {
+       "price": 2260.0,
+       "change_1d": -0.0238,
+       "ret_1m": 0.0089,
+       "ret_3m": -0.0496,
+       "ret_6m": -0.0628,
+       "rel_3m": 0.0779,
+       "ma20": 2222.25,
+       "ma60": 2361.1211,
+       "ma120": 2374.172,
+       "ma240": 2140.13,
+       "rsi": 50.0736,
+       "k": 78.9821,
+       "d": 73.0462,
+       "macd_hist": 24.0755,
+       "off_52w_high": 0.1274,
+       "vol_ratio": 1.136,
+       "avg_turnover": 92206789107.75
+      },
+      "parts": {
+       "trend": 0.25,
+       "momentum": 0.093,
+       "rel_strength": 0.711,
+       "rsi": 0.803,
+       "macd": 1.0,
+       "kd": 1.0,
+       "high_52w": 0.639,
+       "volume": 0.545
+      },
+      "signals": [
+       "跌破季線"
+      ],
+      "score": 52.9,
+      "coverage": 1.0
+     },
+     "fundamental": {
+      "metrics": {
+       "roe": 0.4186,
+       "operating_margin": 0.5796,
+       "gross_margin": 0.6585,
+       "revenue_growth": 0.509,
+       "earnings_growth": 0.687,
+       "debt_to_equity": 15.188,
+       "current_ratio": 2.584,
+       "fcf_yield": 0.0178,
+       "pe": 22.6362,
+       "peg": 0.3295,
+       "dividend_yield": 0.0106,
+       "eps": 99.84,
+       "pb": 8.375,
+       "market_cap": 58607148204032.0
+      },
+      "parts": {
+       "roe": 1.0,
+       "operating_margin": 1.0,
+       "gross_margin": 1.0,
+       "revenue_growth": 1.0,
+       "earnings_growth": 1.0,
+       "debt_to_equity": 1.0,
+       "current_ratio": 1.0,
+       "fcf_yield": 0.296,
+       "pe": 0.495,
+       "peg": 1.0,
+       "dividend_yield": 0.012
+      },
+      "score": 84.1,
+      "coverage": 1.0,
+      "sector": "Technology",
+      "industry": "Semiconductors",
+      "financial": false
+     },
+     "excluded": [],
+     "rank": 6,
+     "pick": true
+    },
+    {
      "symbol": "2395.TW",
      "name": "研華",
      "long_name": "Advantech Co., Ltd.",
@@ -539,7 +623,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 6,
+     "rank": 7,
      "pick": true
     },
     {
@@ -625,7 +709,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 7,
+     "rank": 8,
      "pick": true
     },
     {
@@ -710,7 +794,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 8,
+     "rank": 9,
      "pick": true
     },
     {
@@ -794,7 +878,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 9,
+     "rank": 10,
      "pick": true
     },
     {
@@ -879,8 +963,8 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 10,
-     "pick": true
+     "rank": 11,
+     "pick": false
     },
     {
      "symbol": "3034.TW",
@@ -966,7 +1050,7 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
-     "rank": 11,
+     "rank": 12,
      "pick": false
     },
     {
@@ -1052,7 +1136,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 12,
+     "rank": 13,
      "pick": false
     },
     {
@@ -1136,7 +1220,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 13,
+     "rank": 14,
      "pick": false
     },
     {
@@ -1217,7 +1301,7 @@
       "financial": true
      },
      "excluded": [],
-     "rank": 14,
+     "rank": 15,
      "pick": false
     },
     {
@@ -1302,7 +1386,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 15,
+     "rank": 16,
      "pick": false
     },
     {
@@ -1386,7 +1470,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 16,
+     "rank": 17,
      "pick": false
     },
     {
@@ -1470,7 +1554,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 17,
+     "rank": 18,
      "pick": false
     },
     {
@@ -1552,7 +1636,7 @@
       "financial": true
      },
      "excluded": [],
-     "rank": 18,
+     "rank": 19,
      "pick": false
     },
     {
@@ -1637,7 +1721,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 19,
+     "rank": 20,
      "pick": false
     },
     {
@@ -1718,7 +1802,7 @@
       "financial": true
      },
      "excluded": [],
-     "rank": 20,
+     "rank": 21,
      "pick": false
     },
     {
@@ -1804,7 +1888,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 21,
+     "rank": 22,
      "pick": false
     },
     {
@@ -1890,7 +1974,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 22,
+     "rank": 23,
      "pick": false
     },
     {
@@ -1974,7 +2058,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 23,
+     "rank": 24,
      "pick": false
     },
     {
@@ -2060,7 +2144,7 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
-     "rank": 24,
+     "rank": 25,
      "pick": false
     },
     {
@@ -2141,7 +2225,7 @@
       "financial": true
      },
      "excluded": [],
-     "rank": 25,
+     "rank": 26,
      "pick": false
     },
     {
@@ -2226,94 +2310,6 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 26,
-     "pick": false
-    },
-    {
-     "symbol": "2317.TW",
-     "name": "鴻海",
-     "long_name": "Hon Hai Precision Industry Co., Ltd.",
-     "sector": "",
-     "industry": "",
-     "score": 54.6,
-     "technical": {
-      "bars": 486,
-      "metrics": {
-       "price": 223.0,
-       "change_1d": -0.0219,
-       "ret_1m": -0.0511,
-       "ret_3m": -0.1116,
-       "ret_6m": -0.2568,
-       "rel_3m": 0.0159,
-       "ma20": 224.8,
-       "ma60": 239.8417,
-       "ma120": 244.4788,
-       "ma240": 233.4869,
-       "rsi": 46.7736,
-       "k": 67.9279,
-       "d": 63.2983,
-       "macd_hist": 1.5276,
-       "off_52w_high": 0.2687,
-       "vol_ratio": 0.9351,
-       "avg_turnover": 10216645707.075
-      },
-      "parts": {
-       "trend": 0.0,
-       "momentum": 0.0,
-       "rel_strength": 0.464,
-       "rsi": 0.671,
-       "macd": 1.0,
-       "kd": 1.0,
-       "high_52w": 0.116,
-       "volume": 0.294
-      },
-      "signals": [
-       "跌破季線",
-       "MACD 黃金交叉"
-      ],
-      "score": 33.4,
-      "coverage": 1.0
-     },
-     "fundamental": {
-      "metrics": {
-       "roe": null,
-       "operating_margin": null,
-       "gross_margin": null,
-       "revenue_growth": null,
-       "earnings_growth": null,
-       "debt_to_equity": null,
-       "current_ratio": null,
-       "fcf_yield": null,
-       "pe": 13.581,
-       "peg": null,
-       "dividend_yield": 0.0322,
-       "eps": null,
-       "pb": 1.5854,
-       "market_cap": 3138560720896.0
-      },
-      "parts": {
-       "roe": null,
-       "operating_margin": null,
-       "gross_margin": null,
-       "revenue_growth": null,
-       "earnings_growth": null,
-       "debt_to_equity": null,
-       "current_ratio": null,
-       "fcf_yield": null,
-       "pe": 0.857,
-       "peg": null,
-       "dividend_yield": 0.443
-      },
-      "score": 71.9,
-      "coverage": 0.18,
-      "sector": "",
-      "industry": "",
-      "financial": false
-     },
-     "excluded": [
-      "財務資料不足",
-      "股價在 MA240 之下"
-     ],
      "rank": 27,
      "pick": false
     },
@@ -2404,6 +2400,92 @@
      "pick": false
     },
     {
+     "symbol": "2308.TW",
+     "name": "台達電",
+     "long_name": "Delta Electronics, Inc.",
+     "sector": "Technology",
+     "industry": "Electronic Components",
+     "score": 53.5,
+     "technical": {
+      "bars": 486,
+      "metrics": {
+       "price": 1200.0,
+       "change_1d": -0.0283,
+       "ret_1m": 0.0619,
+       "ret_3m": -0.3064,
+       "ret_6m": -0.5086,
+       "rel_3m": -0.1789,
+       "ma20": 1130.5,
+       "ma60": 1494.25,
+       "ma120": 1670.7948,
+       "ma240": 1607.2986,
+       "rsi": 48.5745,
+       "k": 77.8819,
+       "d": 73.6326,
+       "macd_hist": 38.482,
+       "off_52w_high": 0.5334,
+       "vol_ratio": 1.3692,
+       "avg_turnover": 22024363793.0
+      },
+      "parts": {
+       "trend": 0.25,
+       "momentum": 0.0,
+       "rel_strength": 0.0,
+       "rsi": 0.743,
+       "macd": 1.0,
+       "kd": 1.0,
+       "high_52w": 0.0,
+       "volume": 0.837
+      },
+      "signals": [
+       "跌破季線"
+      ],
+      "score": 36.1,
+      "coverage": 1.0
+     },
+     "fundamental": {
+      "metrics": {
+       "roe": 0.2853,
+       "operating_margin": 0.1693,
+       "gross_margin": 0.3527,
+       "revenue_growth": 0.311,
+       "earnings_growth": 0.263,
+       "debt_to_equity": 29.935,
+       "current_ratio": 1.71,
+       "fcf_yield": 0.0143,
+       "pe": 36.1011,
+       "peg": 1.3727,
+       "dividend_yield": 0.0097,
+       "eps": 33.24,
+       "pb": 9.796,
+       "market_cap": 3117052067840.0
+      },
+      "parts": {
+       "roe": 1.0,
+       "operating_margin": 0.633,
+       "gross_margin": 0.632,
+       "revenue_growth": 1.0,
+       "earnings_growth": 0.907,
+       "debt_to_equity": 1.0,
+       "current_ratio": 0.758,
+       "fcf_yield": 0.238,
+       "pe": 0.0,
+       "peg": 0.814,
+       "dividend_yield": 0.0
+      },
+      "score": 67.8,
+      "coverage": 1.0,
+      "sector": "Technology",
+      "industry": "Electronic Components",
+      "financial": false
+     },
+     "excluded": [
+      "股價在 MA240 之下"
+     ],
+     "rank": 29,
+     "pick": false
+    },
+    {
      "symbol": "2880.TW",
      "name": "華南金",
      "long_name": "Hua Nan Financial Holdings Co., Ltd.",
@@ -2482,7 +2564,7 @@
       "financial": true
      },
      "excluded": [],
-     "rank": 29,
+     "rank": 30,
      "pick": false
     },
     {
@@ -2568,7 +2650,7 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
-     "rank": 30,
+     "rank": 31,
      "pick": false
     },
     {
@@ -2654,7 +2736,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 31,
+     "rank": 32,
      "pick": false
     },
     {
@@ -2740,7 +2822,7 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
-     "rank": 32,
+     "rank": 33,
      "pick": false
     },
     {
@@ -2826,7 +2908,7 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
-     "rank": 33,
+     "rank": 34,
      "pick": false
     },
     {
@@ -2911,7 +2993,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 34,
+     "rank": 35,
      "pick": false
     },
     {
@@ -2992,7 +3074,178 @@
       "financial": true
      },
      "excluded": [],
-     "rank": 35,
+     "rank": 36,
+     "pick": false
+    },
+    {
+     "symbol": "2317.TW",
+     "name": "鴻海",
+     "long_name": "Hon Hai Precision Industry Co., Ltd.",
+     "sector": "Technology",
+     "industry": "Electronic Components",
+     "score": 46.6,
+     "technical": {
+      "bars": 486,
+      "metrics": {
+       "price": 223.0,
+       "change_1d": -0.0219,
+       "ret_1m": -0.0511,
+       "ret_3m": -0.1116,
+       "ret_6m": -0.2568,
+       "rel_3m": 0.0159,
+       "ma20": 224.8,
+       "ma60": 239.8417,
+       "ma120": 244.4788,
+       "ma240": 233.4869,
+       "rsi": 46.7736,
+       "k": 67.9279,
+       "d": 63.2983,
+       "macd_hist": 1.5276,
+       "off_52w_high": 0.2687,
+       "vol_ratio": 0.9351,
+       "avg_turnover": 10216645707.075
+      },
+      "parts": {
+       "trend": 0.0,
+       "momentum": 0.0,
+       "rel_strength": 0.464,
+       "rsi": 0.671,
+       "macd": 1.0,
+       "kd": 1.0,
+       "high_52w": 0.116,
+       "volume": 0.294
+      },
+      "signals": [
+       "跌破季線",
+       "MACD 黃金交叉"
+      ],
+      "score": 33.4,
+      "coverage": 1.0
+     },
+     "fundamental": {
+      "metrics": {
+       "roe": 0.1349,
+       "operating_margin": 0.0362,
+       "gross_margin": 0.0604,
+       "revenue_growth": 0.465,
+       "earnings_growth": 0.338,
+       "debt_to_equity": 69.019,
+       "current_ratio": 1.407,
+       "fcf_yield": -0.0649,
+       "pe": 13.581,
+       "peg": 0.4018,
+       "dividend_yield": 0.0322,
+       "eps": 16.42,
+       "pb": 1.5854,
+       "market_cap": 3138560720896.0
+      },
+      "parts": {
+       "roe": 0.425,
+       "operating_margin": 0.028,
+       "gross_margin": 0.0,
+       "revenue_growth": 1.0,
+       "earnings_growth": 1.0,
+       "debt_to_equity": 0.77,
+       "current_ratio": 0.506,
+       "fcf_yield": 0.0,
+       "pe": 0.857,
+       "peg": 1.0,
+       "dividend_yield": 0.443
+      },
+      "score": 57.4,
+      "coverage": 1.0,
+      "sector": "Technology",
+      "industry": "Electronic Components",
+      "financial": false
+     },
+     "excluded": [
+      "股價在 MA240 之下"
+     ],
+     "rank": 37,
+     "pick": false
+    },
+    {
+     "symbol": "2454.TW",
+     "name": "聯發科",
+     "long_name": "MediaTek Inc.",
+     "sector": "Technology",
+     "industry": "Semiconductors",
+     "score": 46.1,
+     "technical": {
+      "bars": 486,
+      "metrics": {
+       "price": 3850.0,
+       "change_1d": -0.0363,
+       "ret_1m": 0.1127,
+       "ret_3m": -0.0994,
+       "ret_6m": -0.1479,
+       "rel_3m": 0.0281,
+       "ma20": 3842.5,
+       "ma60": 4252.8333,
+       "ma120": 4114.4752,
+       "ma240": 3156.6614,
+       "rsi": 48.6393,
+       "k": 57.4381,
+       "d": 61.6642,
+       "macd_hist": 43.3624,
+       "off_52w_high": 0.2974,
+       "vol_ratio": 1.1876,
+       "avg_turnover": 49493648559.5
+      },
+      "parts": {
+       "trend": 0.5,
+       "momentum": 0.0,
+       "rel_strength": 0.512,
+       "rsi": 0.746,
+       "macd": 0.6,
+       "kd": 0.1,
+       "high_52w": 0.009,
+       "volume": 0.609
+      },
+      "signals": [
+       "跌破季線"
+      ],
+      "score": 38.2,
+      "coverage": 1.0
+     },
+     "fundamental": {
+      "metrics": {
+       "roe": 0.2221,
+       "operating_margin": 0.1529,
+       "gross_margin": 0.4624,
+       "revenue_growth": 0.183,
+       "earnings_growth": 0.104,
+       "debt_to_equity": 34.319,
+       "current_ratio": 1.602,
+       "fcf_yield": 0.0017,
+       "pe": 59.4411,
+       "peg": 5.7155,
+       "dividend_yield": 0.0139,
+       "eps": 64.77,
+       "pb": 13.2117,
+       "market_cap": 6148949803008.0
+      },
+      "parts": {
+       "roe": 0.861,
+       "operating_margin": 0.558,
+       "gross_margin": 0.906,
+       "revenue_growth": 0.777,
+       "earnings_growth": 0.51,
+       "debt_to_equity": 0.975,
+       "current_ratio": 0.668,
+       "fcf_yield": 0.029,
+       "pe": 0.0,
+       "peg": 0.0,
+       "dividend_yield": 0.078
+      },
+      "score": 52.5,
+      "coverage": 1.0,
+      "sector": "Technology",
+      "industry": "Semiconductors",
+      "financial": false
+     },
+     "excluded": [],
+     "rank": 38,
      "pick": false
     },
     {
@@ -3072,7 +3325,7 @@
       "financial": true
      },
      "excluded": [],
-     "rank": 36,
+     "rank": 39,
      "pick": false
     },
     {
@@ -3153,7 +3406,7 @@
       "financial": true
      },
      "excluded": [],
-     "rank": 37,
+     "rank": 40,
      "pick": false
     },
     {
@@ -3239,7 +3492,7 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
-     "rank": 38,
+     "rank": 41,
      "pick": false
     },
     {
@@ -3325,7 +3578,7 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
-     "rank": 39,
+     "rank": 42,
      "pick": false
     },
     {
@@ -3409,93 +3662,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 40,
-     "pick": false
-    },
-    {
-     "symbol": "2330.TW",
-     "name": "台積電",
-     "long_name": "Taiwan Semiconductor Manufacturing Company Limited",
-     "sector": "",
-     "industry": "",
-     "score": 41.5,
-     "technical": {
-      "bars": 486,
-      "metrics": {
-       "price": 2260.0,
-       "change_1d": -0.0238,
-       "ret_1m": 0.0089,
-       "ret_3m": -0.0496,
-       "ret_6m": -0.0628,
-       "rel_3m": 0.0779,
-       "ma20": 2222.25,
-       "ma60": 2361.1211,
-       "ma120": 2374.172,
-       "ma240": 2140.13,
-       "rsi": 50.0736,
-       "k": 78.9821,
-       "d": 73.0462,
-       "macd_hist": 24.0755,
-       "off_52w_high": 0.1274,
-       "vol_ratio": 1.136,
-       "avg_turnover": 92206789107.75
-      },
-      "parts": {
-       "trend": 0.25,
-       "momentum": 0.093,
-       "rel_strength": 0.711,
-       "rsi": 0.803,
-       "macd": 1.0,
-       "kd": 1.0,
-       "high_52w": 0.639,
-       "volume": 0.545
-      },
-      "signals": [
-       "跌破季線"
-      ],
-      "score": 52.9,
-      "coverage": 1.0
-     },
-     "fundamental": {
-      "metrics": {
-       "roe": null,
-       "operating_margin": null,
-       "gross_margin": null,
-       "revenue_growth": null,
-       "earnings_growth": null,
-       "debt_to_equity": null,
-       "current_ratio": null,
-       "fcf_yield": null,
-       "pe": 23.1368,
-       "peg": null,
-       "dividend_yield": 0.0106,
-       "eps": null,
-       "pb": 8.375,
-       "market_cap": 58607148204032.0
-      },
-      "parts": {
-       "roe": null,
-       "operating_margin": null,
-       "gross_margin": null,
-       "revenue_growth": null,
-       "earnings_growth": null,
-       "debt_to_equity": null,
-       "current_ratio": null,
-       "fcf_yield": null,
-       "pe": 0.475,
-       "peg": null,
-       "dividend_yield": 0.012
-      },
-      "score": 32.1,
-      "coverage": 0.18,
-      "sector": "",
-      "industry": "",
-      "financial": false
-     },
-     "excluded": [
-      "財務資料不足"
-     ],
-     "rank": 41,
+     "rank": 43,
      "pick": false
     },
     {
@@ -3575,7 +3742,7 @@
       "financial": true
      },
      "excluded": [],
-     "rank": 42,
+     "rank": 44,
      "pick": false
     },
     {
@@ -3662,7 +3829,7 @@
      "excluded": [
       "ROE < 5%"
      ],
-     "rank": 43,
+     "rank": 45,
      "pick": false
     },
     {
@@ -3749,7 +3916,7 @@
      "excluded": [
       "ROE < 5%"
      ],
-     "rank": 44,
+     "rank": 46,
      "pick": false
     },
     {
@@ -3834,7 +4001,7 @@
       "financial": false
      },
      "excluded": [],
-     "rank": 45,
+     "rank": 47,
      "pick": false
     },
     {
@@ -3921,7 +4088,7 @@
       "負債比過高",
       "股價在 MA240 之下"
      ],
-     "rank": 46,
+     "rank": 48,
      "pick": false
     },
     {
@@ -4001,7 +4168,7 @@
       "financial": true
      },
      "excluded": [],
-     "rank": 47,
+     "rank": 49,
      "pick": false
     },
     {
@@ -4087,179 +4254,6 @@
      },
      "excluded": [
       "ROE < 5%",
-      "股價在 MA240 之下"
-     ],
-     "rank": 48,
-     "pick": false
-    },
-    {
-     "symbol": "2454.TW",
-     "name": "聯發科",
-     "long_name": "MediaTek Inc.",
-     "sector": "",
-     "industry": "",
-     "score": 18.6,
-     "technical": {
-      "bars": 486,
-      "metrics": {
-       "price": 3850.0,
-       "change_1d": -0.0363,
-       "ret_1m": 0.1127,
-       "ret_3m": -0.0994,
-       "ret_6m": -0.1479,
-       "rel_3m": 0.0281,
-       "ma20": 3842.5,
-       "ma60": 4252.8333,
-       "ma120": 4114.4752,
-       "ma240": 3156.6614,
-       "rsi": 48.6393,
-       "k": 57.4381,
-       "d": 61.6642,
-       "macd_hist": 43.3624,
-       "off_52w_high": 0.2974,
-       "vol_ratio": 1.1876,
-       "avg_turnover": 49493648559.5
-      },
-      "parts": {
-       "trend": 0.5,
-       "momentum": 0.0,
-       "rel_strength": 0.512,
-       "rsi": 0.746,
-       "macd": 0.6,
-       "kd": 0.1,
-       "high_52w": 0.009,
-       "volume": 0.609
-      },
-      "signals": [
-       "跌破季線"
-      ],
-      "score": 38.2,
-      "coverage": 1.0
-     },
-     "fundamental": {
-      "metrics": {
-       "roe": null,
-       "operating_margin": null,
-       "gross_margin": null,
-       "revenue_growth": null,
-       "earnings_growth": null,
-       "debt_to_equity": null,
-       "current_ratio": null,
-       "fcf_yield": null,
-       "pe": 59.4411,
-       "peg": null,
-       "dividend_yield": 0.0139,
-       "eps": null,
-       "pb": 13.2117,
-       "market_cap": 6148949803008.0
-      },
-      "parts": {
-       "roe": null,
-       "operating_margin": null,
-       "gross_margin": null,
-       "revenue_growth": null,
-       "earnings_growth": null,
-       "debt_to_equity": null,
-       "current_ratio": null,
-       "fcf_yield": null,
-       "pe": 0.0,
-       "peg": null,
-       "dividend_yield": 0.078
-      },
-      "score": 2.6,
-      "coverage": 0.18,
-      "sector": "",
-      "industry": "",
-      "financial": false
-     },
-     "excluded": [
-      "財務資料不足"
-     ],
-     "rank": 49,
-     "pick": false
-    },
-    {
-     "symbol": "2308.TW",
-     "name": "台達電",
-     "long_name": "Delta Electronics, Inc.",
-     "sector": "",
-     "industry": "",
-     "score": 16.2,
-     "technical": {
-      "bars": 486,
-      "metrics": {
-       "price": 1200.0,
-       "change_1d": -0.0283,
-       "ret_1m": 0.0619,
-       "ret_3m": -0.3064,
-       "ret_6m": -0.5086,
-       "rel_3m": -0.1789,
-       "ma20": 1130.5,
-       "ma60": 1494.25,
-       "ma120": 1670.7948,
-       "ma240": 1607.2986,
-       "rsi": 48.5745,
-       "k": 77.8819,
-       "d": 73.6326,
-       "macd_hist": 38.482,
-       "off_52w_high": 0.5334,
-       "vol_ratio": 1.3692,
-       "avg_turnover": 22024363793.0
-      },
-      "parts": {
-       "trend": 0.25,
-       "momentum": 0.0,
-       "rel_strength": 0.0,
-       "rsi": 0.743,
-       "macd": 1.0,
-       "kd": 1.0,
-       "high_52w": 0.0,
-       "volume": 0.837
-      },
-      "signals": [
-       "跌破季線"
-      ],
-      "score": 36.1,
-      "coverage": 1.0
-     },
-     "fundamental": {
-      "metrics": {
-       "roe": null,
-       "operating_margin": null,
-       "gross_margin": null,
-       "revenue_growth": null,
-       "earnings_growth": null,
-       "debt_to_equity": null,
-       "current_ratio": null,
-       "fcf_yield": null,
-       "pe": 36.1011,
-       "peg": null,
-       "dividend_yield": 0.0097,
-       "eps": null,
-       "pb": 9.796,
-       "market_cap": 3117052067840.0
-      },
-      "parts": {
-       "roe": null,
-       "operating_margin": null,
-       "gross_margin": null,
-       "revenue_growth": null,
-       "earnings_growth": null,
-       "debt_to_equity": null,
-       "current_ratio": null,
-       "fcf_yield": null,
-       "pe": 0.0,
-       "peg": null,
-       "dividend_yield": 0.0
-      },
-      "score": 0.0,
-      "coverage": 0.18,
-      "sector": "",
-      "industry": "",
-      "financial": false
-     },
-     "excluded": [
-      "財務資料不足",
       "股價在 MA240 之下"
      ],
      "rank": 50,

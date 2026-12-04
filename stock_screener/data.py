@@ -28,6 +28,13 @@ INFO_KEYS = (
     "debtToEquity", "currentRatio", "freeCashflow",
     "dividendRate", "trailingAnnualDividendRate", "trailingAnnualDividendYield",
 )
+# Yahoo sometimes answers with a quote-only info dict (price, P/E) and none of the ratios; at
+# least one of these must be present for the fundamentals to count as complete.
+CORE_KEYS = ("returnOnEquity", "operatingMargins", "profitMargins", "revenueGrowth")
+
+
+def is_complete(info: dict) -> bool:
+    return any(info.get(k) is not None for k in CORE_KEYS)
 
 
 class Source(Protocol):
@@ -62,18 +69,26 @@ class YahooSource:
         return out
 
     def info(self, symbol: str) -> dict:
+        """Fundamentals subset; retried when Yahoo answers with an incomplete dict, and the
+        incomplete one is returned only if every attempt was incomplete."""
         last: Exception | None = None
+        partial: dict = {}
         for attempt in range(self.retries + 1):
             try:
                 info = self.yf.Ticker(symbol).info or {}
                 if info.get("quoteType") or info.get("longName") or info.get("shortName"):
-                    return {k: info[k] for k in INFO_KEYS if info.get(k) is not None}
-                last = ValueError("empty info")
+                    got = {k: info[k] for k in INFO_KEYS if info.get(k) is not None}
+                    if is_complete(got):
+                        return got
+                    partial = got
+                    last = ValueError("incomplete info (no ROE / margins / growth)")
+                else:
+                    last = ValueError("empty info")
             except Exception as exc:  # network / rate limit: retry
                 last = exc
             time.sleep(1.5 * (attempt + 1))
         log.warning("fundamentals for %s unavailable: %s", symbol, last)
-        return {}
+        return partial
 
 
 def load_fundamentals(symbols: list[str], source: Source, cache_path: Path | None,
@@ -88,16 +103,18 @@ def load_fundamentals(symbols: list[str], source: Source, cache_path: Path | Non
 
     def fresh(s: str) -> bool:
         e = cache.get(s)
-        return bool(e and e.get("info")) and (today - date.fromisoformat(e["fetched"])).days < max_age_days
+        return (bool(e and e.get("info")) and is_complete(e["info"])
+                and (today - date.fromisoformat(e["fetched"])).days < max_age_days)
 
     stale = [s for s in symbols if not fresh(s)]
     if stale:
         log.info("fetching fundamentals for %d / %d symbols", len(stale), len(symbols))
         with ThreadPoolExecutor(max_workers=workers) as ex:
             for s, info in zip(stale, ex.map(source.info, stale)):
-                if info:
+                old = cache.get(s)
+                if is_complete(info) or (info and not (old and is_complete(old["info"]))):
                     cache[s] = {"fetched": today.isoformat(), "info": info}
-                elif s in cache:
+                elif old:
                     log.info("keeping cached fundamentals for %s (%s)", s, cache[s]["fetched"])
     if cache_path:
         cache_path.parent.mkdir(parents=True, exist_ok=True)
