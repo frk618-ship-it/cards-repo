@@ -5,138 +5,145 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>台股 / 美股績優選股</title>
 <meta name="description" content="依技術指標(趨勢、動能、相對強弱、RSI、MACD、KD)與財務指標(ROE、毛利率、營收與盈餘成長、本益比、負債比)自動評分,每日選出台股與美股的績優股。">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&amp;family=Geist+Mono:wght@400;500&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
 <style>
+/* 樸素、資料優先:系統字型、細線分隔、極少裝飾;顏色只用在有意義的地方(漲紅跌綠、狀態) */
 :root {
   color-scheme: light;
-  --page: #f3f4f6; --surface: #fbfcfd; --ink: #131415; --ink-2: #4d4e4f; --muted: #7c7d80;
-  --grid: #e4e6ea; --axis: #c3c6cc; --border: #dfe1e5; --track: #eceef1;
-  --meter: #1f5fa8; --meter-soft: #d3e0f0;
-  --up: #d03b3b; --down: #008300;      /* 台灣慣例:漲紅跌綠 */
-  --warn: #9a5b00; --warn-soft: #fbe2cb;
-  --brand-navy: #173c66; --brand-orange: #f39043; --focus: #1f5fa8; --link: #173c66;
-  --font: "Geist", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-  --mono: "Geist Mono", ui-monospace, monospace;
-  --radius: 6px; --radius-l: 8px; --ease-out: cubic-bezier(.16,1,.3,1);
+  --page: #fbfbfa; --ink: #16181b; --ink-2: #4a4e54; --muted: #80848b;
+  --rule: #e3e4e6; --rule-2: #c9cbcf; --track: #ebecee; --bar: #3d4653;
+  --up: #c8312f; --down: #0f7b2e;      /* 台灣慣例:漲紅跌綠 */
+  --good: #0f7b2e; --watch: #9a5a00; --bad: #c8312f; --na: #6b6e73;
+  --accent: #1d4f91; --hl: #f3f1ea;
+  --font: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root { color-scheme: dark;
-    --page: #0f1319; --surface: #161c24; --ink: #eef0f3; --ink-2: #b4b6ba; --muted: #888889;
-    --grid: #29313c; --axis: #3a4350; --border: #2c3440; --track: #2a323d;
-    --meter: #4a8ad6; --meter-soft: #1a2a40; --up: #e66767; --down: #0ca30c; --warn: #f0a85a; --warn-soft: #3f2612; --link: #7fb0ea; }
+    --page: #121416; --ink: #e9eaec; --ink-2: #b3b6bb; --muted: #858990;
+    --rule: #26292d; --rule-2: #3a3e44; --track: #2a2d32; --bar: #aab3c0;
+    --up: #ef6b67; --down: #3fbf63; --good: #3fbf63; --watch: #e5a24a; --bad: #ef6b67; --na: #9a9da2;
+    --accent: #84aee6; --hl: #1d1f22; }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; overflow-x: clip; }
-body { background: var(--page); color: var(--ink); font: 15px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
-:where(a, button, input, summary, th[data-k]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-a { color: var(--link); }
-.wrap { max-width: 1160px; margin: 0 auto; padding: 24px 16px 96px; }
-header.top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 16px;
-  position: relative; padding-bottom: 12px; border-bottom: 3px solid var(--brand-navy); }
-header.top::after { content: ""; position: absolute; left: 0; bottom: -3px; width: 96px; height: 3px; background: var(--brand-orange); }
-h1 { font-size: 26px; line-height: 1.15; margin: 0; letter-spacing: -.02em; }
-h2 { font-size: 17px; margin: 0 0 12px; }
-.meta { color: var(--ink-2); font-size: 13px; display: flex; flex-wrap: wrap; gap: 2px 16px; }
-.meta b { color: var(--ink); font-weight: 600; }
-.tabs { display: flex; gap: 4px; margin: 16px 0; border-bottom: 1px solid var(--border); }
-.tabs button { font: inherit; font-weight: 600; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--ink-2);
-  padding: 8px 16px; cursor: pointer; margin-bottom: -1px; }
-.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--brand-orange); }
-.note { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--brand-navy); border-radius: var(--radius);
-  padding: 12px 16px; margin: 0 0 16px; color: var(--ink-2); }
+body { background: var(--page); color: var(--ink); font: 15px/1.6 var(--font); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+:where(a, button, input, summary, th[data-k]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 80px; }
+header.top { padding-bottom: 14px; border-bottom: 1px solid var(--ink); }
+h1 { font-size: 22px; line-height: 1.2; margin: 0 0 4px; font-weight: 700; letter-spacing: .01em; }
+h2 { font-size: 15px; margin: 0 0 10px; font-weight: 700; }
+.meta { color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.meta b { color: var(--ink-2); font-weight: 600; }
+.tabs { display: flex; gap: 24px; margin: 0 0 20px; border-bottom: 1px solid var(--rule); }
+.tabs button { font: inherit; font-size: 15px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted);
+  padding: 12px 0 9px; cursor: pointer; margin-bottom: -1px; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+.note { color: var(--ink-2); font-size: 14px; margin: 0 0 20px; }
 .note b { color: var(--ink); }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; margin-bottom: 32px; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-l); padding: 14px 16px; display: grid; gap: 10px; }
-.card .hd { display: flex; align-items: baseline; gap: 8px; }
-.card .rk { font: 600 13px var(--mono); color: var(--muted); }
-.card .sym { font: 600 13px var(--mono); color: var(--ink-2); }
-.card .nm { font-weight: 700; font-size: 17px; }
-.card .total { margin-left: auto; font: 600 24px var(--mono); }
-.card .sub { color: var(--muted); font-size: 12px; margin-top: -8px; }
-.meters { display: grid; gap: 4px; }
-.mrow { display: grid; grid-template-columns: 40px 1fr 40px; gap: 8px; align-items: center; font-size: 12px; color: var(--ink-2); }
-.mrow .v { font-family: var(--mono); text-align: right; color: var(--ink); }
-.track { height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; }
-.fill { height: 100%; background: var(--meter); border-radius: 0 4px 4px 0; }
-.lvl { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; font-size: 12px; display: grid; gap: 6px; background: var(--page); }
-.lvl .row { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1.2fr; gap: 4px 8px; }
-.lvl .row div { display: grid; } .lvl span { color: var(--muted); } .lvl b { font: 600 12px var(--mono); white-space: nowrap; }
-.lvl .st { font-weight: 600; } .lvl .st.buy { color: var(--good); } .lvl .st.wait, .lvl .st.below { color: var(--watch); } .lvl .st.weak { color: var(--bad); }
-.lvl .ex { color: var(--muted); }
-@media (max-width: 560px) { .lvl .row { grid-template-columns: repeat(2, 1fr); } }
-.kv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 8px; font-size: 12px; }
-.kv div { display: grid; }
-.kv span { color: var(--muted); }
-.kv b { font: 500 13px var(--mono); }
-.chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.chip { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--meter-soft); color: var(--ink); }
-.chip.warn { background: var(--warn-soft); }
-.ai { font-size: 13px; color: var(--ink-2); border-top: 1px dashed var(--border); padding-top: 8px; }
-.ai b { color: var(--ink); }
 .up { color: var(--up); } .down { color: var(--down); }
+section { margin-bottom: 40px; }
+.sechd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin-bottom: 4px; }
+.sechd h2 { margin: 0; }
+.tally { font-size: 13px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+.tally b { font-weight: 600; }
+
+/* 狀態:顏色 + 符號 + 文字,不只靠顏色 */
+.st { font-weight: 700; white-space: nowrap; }
+.st.buy, .st.good { color: var(--good); } .st.wait, .st.below, .st.watch { color: var(--watch); } .st.weak, .st.bad { color: var(--bad); } .st.na { color: var(--na); }
+.st::before { content: "●"; font-size: .7em; vertical-align: .15em; margin-right: 5px; }
+
+/* 精選清單:一檔一列,細線分隔 */
+.picks { border-top: 1px solid var(--rule-2); }
+.pk { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 16px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.pk .rk { font-size: 13px; color: var(--muted); padding-top: 3px; }
+.pk .nm { font-size: 17px; font-weight: 700; }
+.pk .sym, .sym { font-size: 12px; color: var(--muted); margin-left: 6px; }
+.pk .ind { font-size: 12px; color: var(--muted); margin-left: 8px; }
+.pk .total { font-size: 26px; font-weight: 700; line-height: 1.1; text-align: right; }
+.pk .total small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+.pk .body { display: grid; gap: 8px; min-width: 0; }
+.scores { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 13px; color: var(--ink-2); }
+.scores span { display: inline-flex; align-items: center; gap: 6px; }
+.scores b { color: var(--ink); font-weight: 600; min-width: 1.6em; text-align: right; }
+.bar { display: inline-block; width: 56px; height: 4px; background: var(--track); }
+.bar i { display: block; height: 100%; background: var(--bar); }
+.plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; font-size: 14px; background: var(--hl); padding: 8px 12px; border-left: 2px solid var(--rule-2); }
+.plan .lbl { color: var(--muted); font-size: 12px; margin-right: 4px; }
+.plan .why { color: var(--ink-2); font-size: 13px; flex-basis: 100%; }
+.facts { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 13px; color: var(--ink-2); }
+.facts span { white-space: nowrap; } .facts b { font-weight: 500; color: var(--ink); margin-left: 4px; }
+.facts b.up, .plan .up { color: var(--up); } .facts b.down, .plan .down { color: var(--down); }
+.sigs { font-size: 13px; color: var(--muted); }
+.sigs .w { color: var(--watch); }
+.ai { font-size: 13px; color: var(--ink-2); } .ai b { color: var(--ink); }
+.foot-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+/* 表格 */
 .tools { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 8px; font-size: 13px; color: var(--ink-2); }
-.tools input[type=search] { font: inherit; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink); min-width: 220px; }
-.tbl { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-l); }
+input[type=search] { font: inherit; padding: 7px 10px; border: 1px solid var(--rule-2); border-radius: 2px; background: transparent; color: var(--ink); min-width: 220px; }
+.tbl { overflow-x: auto; border-top: 1px solid var(--rule-2); }
 table { border-collapse: collapse; width: 100%; font-size: 13px; }
-th, td { padding: 7px 10px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
-th { position: sticky; top: 0; background: var(--surface); color: var(--ink-2); font-weight: 600; font-size: 12px; }
-th[data-k] { cursor: pointer; user-select: none; }
-th[aria-sort="descending"]::after { content: " ▼"; } th[aria-sort="ascending"]::after { content: " ▲"; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--page); color: var(--muted); font-weight: 500; font-size: 12px; }
+th[data-k] { cursor: pointer; user-select: none; } th[data-k]:hover { color: var(--ink); }
+th[aria-sort="descending"]::after { content: " ↓"; } th[aria-sort="ascending"]::after { content: " ↑"; }
 td.l, th.l { text-align: left; }
-td.num { font-family: var(--mono); }
-tr.pick td:first-child { box-shadow: inset 3px 0 0 var(--brand-orange); }
+tbody tr:hover td { background: var(--hl); }
+tr.pick td:first-child { box-shadow: inset 2px 0 0 var(--ink); }
 tr.out td { color: var(--muted); }
-.mini { display: inline-block; width: 44px; height: 6px; background: var(--track); border-radius: 3px; vertical-align: middle; margin-left: 6px; overflow: hidden; }
-.mini i { display: block; height: 100%; background: var(--meter); }
-.why { font-size: 12px; color: var(--warn); }
-section { margin-bottom: 32px; }
+.mini { display: inline-block; width: 36px; height: 4px; background: var(--track); vertical-align: middle; margin-left: 6px; }
+.mini i { display: block; height: 100%; background: var(--bar); }
+.why { font-size: 12px; color: var(--watch); }
 .hist td, .hist th { text-align: left; }
-.empty { padding: 48px 16px; text-align: center; color: var(--ink-2); }
-footer { color: var(--muted); font-size: 12px; margin-top: 32px; }
+.empty { padding: 48px 0; color: var(--ink-2); }
+footer { color: var(--muted); font-size: 12px; margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--rule); }
 .visits { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
 .visits img { height: 20px; width: auto; }
 
-/* status (diagnosis verdicts): colour + icon + label, never colour alone */
-:root { --good: #1a7f37; --good-soft: #dcefe1; --watch: #9a5b00; --watch-soft: #fbe9cf; --bad: #c0362c; --bad-soft: #f7dcd9; --na: #6b6d70; --na-soft: #eceef1; }
-@media (prefers-color-scheme: dark) { :root { --good: #4cc26b; --good-soft: #15301d; --watch: #f0a85a; --watch-soft: #3f2a12; --bad: #f07a6f; --bad-soft: #3d1a17; --na: #a4a6a9; --na-soft: #2a323d; } }
-.diag-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-.diag-form input { flex: 1 1 320px; font: inherit; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
-.btn { font: inherit; font-weight: 600; padding: 10px 18px; border-radius: var(--radius); border: 0; background: var(--brand-navy); color: #fbfcfd; cursor: pointer; }
-.btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); font-weight: 500; padding: 6px 12px; }
-.inds { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 0 0 20px; }
-.inds button { font: inherit; text-align: left; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-l); background: var(--surface); color: var(--ink); cursor: pointer; display: grid; gap: 2px; }
-.inds button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.inds b { font-size: 14px; } .inds span { font-size: 12px; color: var(--muted); } .inds .g { color: var(--good); font-weight: 600; }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin: 0 0 12px; }
-.seg button { font: inherit; font-size: 13px; padding: 4px 14px; border: 0; background: var(--surface); color: var(--ink-2); cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
-.lv { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
-.lv.good { color: var(--good); background: var(--good-soft); } .lv.watch { color: var(--watch); background: var(--watch-soft); }
-.lv.bad { color: var(--bad); background: var(--bad-soft); } .lv.na { color: var(--na); background: var(--na-soft); }
-td .subname { display: block; font-size: 11px; color: var(--muted); }
+/* 產業排名 */
+.seg { display: inline-flex; gap: 18px; margin: 0 0 12px; font-size: 14px; }
+.seg button { font: inherit; padding: 0 0 2px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+.inds { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); column-gap: 28px; margin: 0 0 28px; border-top: 1px solid var(--rule-2); }
+.inds button { font: inherit; font-size: 14px; text-align: left; padding: 6px 8px; border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--ink);
+  cursor: pointer; display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: baseline; }
+.inds button:hover { background: var(--hl); }
+.inds button[aria-pressed="true"] { background: var(--hl); box-shadow: inset 2px 0 0 var(--ink); font-weight: 700; }
+.inds .g { color: var(--good); font-weight: 600; min-width: 2ch; text-align: right; } .inds .n { color: var(--muted); font-size: 12px; min-width: 9ch; text-align: right; }
+.inds .z { color: var(--muted); font-weight: 400; }
+td .subname { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
 .hint { font-size: 13px; color: var(--ink-2); margin: 0 0 16px; }
-.recent { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
-.recent button { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
-.dcards { display: grid; gap: 12px; }
-.dcard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-l); padding: 16px; display: grid; gap: 12px; }
-.dcard .hd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; padding: 3px 12px; border-radius: 999px; }
-.badge.good { color: var(--good); background: var(--good-soft); } .badge.watch { color: var(--watch); background: var(--watch-soft); }
-.badge.bad { color: var(--bad); background: var(--bad-soft); } .badge.na { color: var(--na); background: var(--na-soft); }
+
+/* 個股診斷 */
+.diag-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.diag-form input { flex: 1 1 320px; font-size: 16px; padding: 10px 12px; }
+.btn { font: inherit; font-weight: 600; padding: 10px 22px; border-radius: 2px; border: 1px solid var(--ink); background: var(--ink); color: var(--page); cursor: pointer; }
+.btn:disabled { opacity: .6; cursor: progress; }
+.recent { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+.recent button { font: inherit; padding: 0; margin-right: 12px; border: 0; background: none; color: var(--accent); cursor: pointer; }
+.recent button:hover { text-decoration: underline; }
+.dcards { border-top: 1px solid var(--rule-2); }
+.dcards:empty { border: 0; }
+.dcard { padding: 18px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 10px; }
+.dcard .hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.dcard .nm { font-size: 18px; font-weight: 700; }
+.dcard .total { margin-left: auto; font-size: 26px; font-weight: 700; }
 .dcard .sum { color: var(--ink-2); font-size: 14px; }
-.sw { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.sw h3 { font-size: 13px; margin: 0 0 4px; color: var(--ink-2); }
+.sw { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; }
+.sw h3 { font-size: 12px; font-weight: 500; margin: 0 0 2px; color: var(--muted); }
 .sw ul { margin: 0; padding-left: 18px; font-size: 13px; }
 .sw li span { color: var(--muted); }
 .dmeta { font-size: 12px; color: var(--muted); }
-.cmd { font-family: var(--mono); font-size: 13px; background: var(--page); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px; display: inline-block; }
-
 .dcard.loading .sum { color: var(--muted); }
-.spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--ink); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; margin-right: 6px; }
+.spin { display: inline-block; width: 11px; height: 11px; border: 2px solid var(--rule-2); border-top-color: var(--ink); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; margin-right: 6px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .dwarn { font-size: 13px; color: var(--watch); }
-@media (max-width: 560px) { .sw { grid-template-columns: 1fr; } }
-@media (max-width: 560px) { .kv { grid-template-columns: repeat(2, 1fr); } .cards { grid-template-columns: 1fr; } }
+@media (max-width: 620px) {
+  .wrap { padding: 20px 14px 64px; } .tabs { gap: 18px; overflow-x: auto; }
+  .pk { grid-template-columns: minmax(0, 1fr) auto; } .pk .rk { display: none; }
+  .pk .body { grid-column: 1 / -1; } .sw { grid-template-columns: 1fr; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -205,23 +212,25 @@ function route() {
 
 function meter(label, v) {
   const w = v == null ? 0 : Math.max(0, Math.min(100, v));
-  return `<div class="mrow" title="${label} ${v == null ? "無資料" : v.toFixed(1)} / 100"><span>${label}</span><div class="track"><div class="fill" style="width:${w}%"></div></div><span class="v">${v == null ? "—" : v.toFixed(0)}</span></div>`;
+  return `<span title="${label} ${v == null ? "無資料" : v.toFixed(1)} / 100">${label}<b>${v == null ? "—" : v.toFixed(0)}</b><span class="bar"><i style="width:${w}%"></i></span></span>`;
 }
-const meters = r => meter("技術", r.technical.score) + meter("財務", r.fundamental.score) + (r.chip ? meter("籌碼", r.chip.score) : "");
-const chipsHtml = r => signals(r).map(x => `<span class="chip${WARN.has(x) ? " warn" : ""}">${esc(x)}</span>`).join("");
+const meters = r => `<div class="scores">${meter("技術", r.technical.score) + meter("財務", r.fundamental.score) + (r.chip ? meter("籌碼", r.chip.score) : "")}</div>`;
+const chipsHtml = r => signals(r).map(x => WARN.has(x) ? `<span class="w">${esc(x)}</span>` : esc(x)).join(" · ");
+const ST = {buy: "可分批進場", wait: "等待拉回", below: "等站回月線", weak: "趨勢偏弱"};
 
 /* 建議進出場點位(levels.py / live.js 依技術面規則計算,僅供參考) */
 function lvHtml(r) {
   const L = r.levels;
   if (!L) return "";
   const px = v => v == null ? "—" : Number(v).toLocaleString("en-US", {maximumFractionDigits: 2});
-  return `<div class="lvl" title="規則:進場區間 = 月線 MA20 ± 0.5 ATR;停損 = MA20 − 2 ATR;目標 = 風險報酬比 1:2">
-    <div class="st ${esc(L.status)}">建議點位:${esc(L.note)}</div>
-    <div class="row"><div><span>進場區間</span><b>${px(L.entry_low)}–${px(L.entry_high)}</b></div>
-      <div><span>停損價</span><b class="down">${px(L.stop)}</b></div>
-      <div><span>目標價</span><b class="up">${px(L.target)}</b></div>
-      <div><span>${L.resistance ? "壓力(52週高)" : "現價買進風險"}</span><b>${L.resistance ? px(L.resistance) : pct(L.risk_now == null ? null : -L.risk_now)}</b></div></div>
-    <div class="ex">出場:收盤跌破停損價或季線;達目標價分批獲利,停損上移至成本。僅供參考。</div>
+  return `<div class="plan" title="規則:進場區間 = 月線 MA20 ± 0.5 ATR;停損 = MA20 − 2 ATR;目標 = 風險報酬比 1:2。出場:收盤跌破停損價或季線;達目標價分批獲利,停損上移至成本。">
+    <span class="st ${esc(L.status)}">${esc(ST[L.status] || L.status)}</span>
+    <span><span class="lbl">進場</span>${px(L.entry_low)}–${px(L.entry_high)}</span>
+    <span><span class="lbl">停損</span><span class="down">${px(L.stop)}</span></span>
+    <span><span class="lbl">目標</span><span class="up">${px(L.target)}</span></span>
+    ${L.resistance ? `<span><span class="lbl">壓力(52週高)</span>${px(L.resistance)}</span>`
+      : L.risk_now != null ? `<span><span class="lbl">現價買進風險</span>${pct(-L.risk_now)}</span>` : ""}
+    <span class="why">${esc(L.note)}</span>
   </div>`;
 }
 
@@ -229,27 +238,24 @@ function card(r, i) {
   const t = r.technical.metrics, f = r.fundamental.metrics, c = r.chip?.metrics;
   const ai = DATA.commentary?.picks?.[r.symbol];
   const chips = chipsHtml(r);
-  return `<article class="card">
-    <div class="hd"><span class="rk">#${i + 1}</span><span class="nm">${esc(r.name)}</span><span class="sym">${esc(r.symbol)}</span><span class="total" title="綜合分數">${num(r.score)}</span></div>
-    <div class="sub">${esc(r.industry || r.sector || "")}</div>
-    <div class="meters">${meters(r)}</div>
-    <div class="kv">
-      <div><span>股價</span><b>${num(t.price, 2)}</b></div>
-      <div><span>6 個月</span><b class="${cls(t.ret_6m)}">${pct(t.ret_6m)}</b></div>
-      <div><span>相對大盤 3M</span><b class="${cls(t.rel_3m)}">${pct(t.rel_3m)}</b></div>
-      <div><span>RSI / K</span><b>${num(t.rsi, 0)} / ${num(t.k, 0)}</b></div>
-      <div><span>ROE</span><b>${pct(f.roe, 1, false)}</b></div>
-      <div><span>營收年增</span><b class="${cls(f.revenue_growth)}">${pct(f.revenue_growth)}</b></div>
-      <div><span>本益比</span><b>${num(f.pe)}</b></div>
-      <div><span>殖利率</span><b>${pct(f.dividend_yield, 2, false)}</b></div>
-      ${c ? `<div><span>外資 20 日</span><b class="${cls(c.foreign_net_lots)}">${lots(c.foreign_net_lots)}</b></div>
-      <div><span>投信 20 日</span><b class="${cls(c.trust_net_lots)}">${lots(c.trust_net_lots)}</b></div>
-      <div><span>法人買超天數</span><b>${c.inst_buy_days ?? "—"} / 10</b></div>
-      <div><span>融資 20 日</span><b>${pct(c.margin_change)}</b></div>` : ""}
+  const fact = (k, v, kl = "") => `<span>${k}<b class="${kl}">${v}</b></span>`;
+  return `<article class="pk">
+    <span class="rk">${String(i + 1).padStart(2, "0")}</span>
+    <div><a class="nm" href="#diag=${encodeURIComponent(r.symbol)}" style="color:inherit" title="看完整診斷">${esc(r.name)}</a><span class="sym">${esc(r.symbol)}</span><span class="ind">${esc(r.industry || r.sector || "")}</span></div>
+    <div class="total" title="綜合分數">${num(r.score)}<small>綜合</small></div>
+    <span></span>
+    <div class="body">
+      ${meters(r)}
+      ${lvHtml(r)}
+      <div class="facts">
+        ${fact("股價", num(t.price, 2))}${fact("6 個月", pct(t.ret_6m), cls(t.ret_6m))}${fact("相對大盤 3M", pct(t.rel_3m), cls(t.rel_3m))}${fact("RSI / K", `${num(t.rsi, 0)} / ${num(t.k, 0)}`)}
+        ${fact("ROE", pct(f.roe, 1, false))}${fact("營收年增", pct(f.revenue_growth), cls(f.revenue_growth))}${fact("本益比", num(f.pe))}${fact("殖利率", pct(f.dividend_yield, 2, false))}
+        ${c ? fact("外資 20 日", lots(c.foreign_net_lots), cls(c.foreign_net_lots)) + fact("投信 20 日", lots(c.trust_net_lots), cls(c.trust_net_lots)) +
+              fact("法人買超", `${c.inst_buy_days ?? "—"} / 10 天`) + fact("融資 20 日", pct(c.margin_change)) : ""}
+      </div>
+      ${chips ? `<div class="sigs">${chips}</div>` : ""}
+      ${ai ? `<div class="ai"><b>AI 點評</b> ${esc(ai)}</div>` : ""}
     </div>
-    ${lvHtml(r)}
-    ${chips ? `<div class="chips">${chips}</div>` : ""}
-    ${ai ? `<div class="ai"><b>AI 點評</b> ${esc(ai)}</div>` : ""}
   </article>`;
 }
 
@@ -268,8 +274,13 @@ const COLS = [
   ["rev", "營收年增", r => r.fundamental.metrics.revenue_growth, v => `<span class="${cls(v)}">${pct(v)}</span>`],
   ["pe", "本益比", r => r.fundamental.metrics.pe, v => num(v)],
   ["dy", "殖利率", r => r.fundamental.metrics.dividend_yield, v => pct(v, 2, false)],
-  ["why", "狀態", r => r.pick ? "精選" : r.excluded.join("、"), (v, r) => r.pick ? "★ 精選" : `<span class="why">${esc(v || "分數未達門檻")}</span>`, "l"],
+  ["why", "狀態", r => r.pick ? "精選" : r.excluded.join("、"), (v, r) => r.pick ? "精選" : `<span class="why">${esc(v || "分數未達門檻")}</span>`, "l"],
 ];
+
+function tally(rows) {
+  const n = {}; rows.forEach(r => { const k = r?.levels?.status; if (k) n[k] = (n[k] || 0) + 1; });
+  return `<div class="tally">${["buy", "wait", "below", "weak"].filter(k => n[k]).map(k => `<span class="st ${k}">${ST[k]} ${n[k]}</span>`).join("")}</div>`;
+}
 
 function render(m) {
   history.replaceState(null, "", "#" + m.key);
@@ -283,9 +294,10 @@ function render(m) {
   const hist = HISTORY.filter(h => h.picks[m.key]).slice(0, 10);
   const streak = sym => { let n = 0; for (const h of HISTORY) { if ((h.picks[m.key] || []).includes(sym)) n++; else break; } return n; };
   document.getElementById("market").innerHTML = `
-    <div class="note">${esc(formula)}。${bench} ${m.chip_note ? `<b>${esc(m.chip_note)}</b>。` : ""} ${summary ? esc(summary) : ""}</div>
-    <section><h2>精選 ${m.picks.length} 檔</h2>
-      ${m.picks.length ? `<div class="cards">${m.picks.map((s, i) => card(rows[s], i)).join("")}</div>` : '<div class="note">本次沒有股票同時通過必要條件與分數門檻。</div>'}
+    <p class="note">${esc(formula)}。${bench} ${m.chip_note ? `<b>${esc(m.chip_note)}</b>。` : ""} ${summary ? esc(summary) : ""}</p>
+    <section><div class="sechd"><h2>精選 ${m.picks.length} 檔</h2>${tally(m.picks.map(s => rows[s]))}</div>
+      ${m.picks.length ? `<div class="picks">${m.picks.map((s, i) => card(rows[s], i)).join("")}</div>
+        <p class="foot-note">點位依月線與 ATR 計算:進場 = 月線 ± 0.5 ATR,停損 = 月線 − 2 ATR,目標 = 風險報酬比 1:2。收盤跌破停損或季線出場;僅供參考。</p>` : '<p class="note">本次沒有股票同時通過必要條件與分數門檻。</p>'}
     </section>
     <section><h2>完整排名(${m.rows.length} 檔)</h2>
       <div class="tools"><input type="search" id="q" placeholder="搜尋代號或名稱" aria-label="搜尋代號或名稱">
@@ -294,7 +306,7 @@ function render(m) {
     </section>
     ${hist.length > 1 ? `<section><h2>近期入選紀錄</h2><div class="tbl"><table class="hist"><thead><tr><th>日期</th><th>精選股</th></tr></thead><tbody>
       ${hist.map(h => `<tr><td class="num">${esc(h.date)}</td><td style="white-space:normal">${h.picks[m.key].map(s => esc((rows[s]?.name || s))).join("、") || "—"}</td></tr>`).join("")}
-      </tbody></table></div><p class="meta">連續入選次數:${m.picks.map(s => `${esc(rows[s].name)} ${streak(s)} 次`).join("、")}</p></section>` : ""}`;
+      </tbody></table></div><p class="foot-note">連續入選次數:${m.picks.map(s => `${esc(rows[s].name)} ${streak(s)} 次`).join("、")}</p></section>` : ""}`;
   let sortK = "rank", dir = 1;
   const tb = document.getElementById("tb"), q = document.getElementById("q"), only = document.getElementById("only");
   function fill() {
@@ -323,24 +335,24 @@ function renderSectors(q = "") {
   const good = mk.industries.reduce((s, g) => s + g.good, 0);
   const link = g => `#sector=${encodeURIComponent(mk.key + "/" + g)}`;
   const cap = v => v == null ? "—" : mk.key === "tw" ? num(v / 1e8, 0) + " 億" : num(v / 1e9, 1) + "B";
-  const lv = r => { const [k] = LEVEL[r.level] || LEVEL["資料不足"]; return `<span class="lv ${k}" title="${esc(r.excluded.join("、"))}">${esc(r.level)}</span>`; };
+  const lv = r => { const [k] = LEVEL[r.level] || LEVEL["資料不足"]; return `<span class="st ${k}" title="${esc(r.excluded.join("、"))}">${esc(r.level)}</span>`; };
   document.getElementById("market").innerHTML = `
-    <section><h2>產業績優排名</h2>
+    <section>
       <div class="seg" role="group" aria-label="市場">${SECTORS.markets.map(m => `<button type="button" data-m="${m.key}" aria-pressed="${m === mk}">${esc(m.name)}</button>`).join("")}</div>
       <p class="hint">${esc(mk.name)}共 ${mk.stocks.toLocaleString()} 檔、${mk.industries.length} 個${mk.key === "tw" ? "產業" : "產業類別"},其中 <b>${good}</b> 檔為績優股(通過必要條件且綜合分數 ≥ ${SECTORS.min_score})。
-        綜合分數 = ${esc(w)}${mk.key === "tw" ? "(全市場排名不計籌碼面)" : ""}。資料日期 ${esc(SECTORS.date)}。點股票名稱可做完整的即時診斷。</p>
-      <div class="inds">${mk.industries.map(g => `<button type="button" data-g="${esc(g.name)}" aria-pressed="${g === ind}"><b>${esc(g.name)}</b>
-        <span><span class="g">績優 ${g.good}</span> / ${g.count} 檔 · 平均 ${num(g.avg)} 分</span></button>`).join("")}</div>
-      ${ind ? `<h2>${esc(ind.name)}:前 ${ind.top.length} 名</h2>
+        綜合分數 = ${esc(w)}${mk.key === "tw" ? "(全市場排名不計籌碼面)" : ""}。資料日期 ${esc(SECTORS.date)}。點股票名稱可做完整的即時診斷。右側數字:績優檔數、總檔數 · 平均分。</p>
+      <div class="inds">${mk.industries.map(g => `<button type="button" data-g="${esc(g.name)}" aria-pressed="${g === ind}" title="績優 ${g.good} 檔 / 共 ${g.count} 檔 · 平均 ${num(g.avg)} 分"><span>${esc(g.name)}</span>
+        <span class="g${g.good ? "" : " z"}">${g.good}</span><span class="n">${g.count} 檔 · ${num(g.avg, 0)}</span></button>`).join("")}</div>
+      ${ind ? `<h2>${esc(ind.name)} · 前 ${ind.top.length} 名</h2>
       <div class="tbl"><table><thead><tr><th>排名</th><th class="l">股票</th><th class="l">判定</th><th>綜合</th><th>技術</th><th>財務</th>
         <th>6 個月</th><th>ROE</th><th>本益比</th><th>殖利率</th><th>營收年增</th><th>市值</th></tr></thead><tbody>
         ${ind.top.map(r => `<tr class="${r.level === "績優股" ? "pick" : ""}"><td class="num">${r.rank}</td>
-          <td class="l"><a href="#diag=${encodeURIComponent(r.symbol.replace(/\.TWO?$/, ""))}">${esc(r.name)}</a> <span class="sym">${esc(r.symbol)}</span>${r.pick ? ' <span title="今日精選">★</span>' : ""}${r.sub ? `<span class="subname">${esc(r.sub)}</span>` : ""}</td>
+          <td class="l"><a href="#diag=${encodeURIComponent(r.symbol.replace(/\.TWO?$/, ""))}">${esc(r.name)}</a> <span class="sym">${esc(r.symbol)}</span>${r.pick ? ' <span class="why" title="今日精選">精選</span>' : ""}${r.sub ? `<span class="subname">${esc(r.sub)}</span>` : ""}</td>
           <td class="l">${lv(r)}</td><td class="num"><b>${num(r.score)}</b></td><td class="num">${num(r.technical, 0)}</td><td class="num">${num(r.fundamental, 0)}</td>
           <td class="num ${cls(r.ret_6m)}">${pct(r.ret_6m)}</td><td class="num">${pct(r.roe, 1, false)}</td><td class="num">${num(r.pe)}</td>
           <td class="num">${pct(r.dividend_yield, 1, false)}</td><td class="num ${cls(r.revenue_growth)}">${pct(r.revenue_growth)}</td><td class="num">${cap(r.market_cap)}</td></tr>`).join("")}
       </tbody></table></div>
-      <p class="meta">產業內共 ${ind.count} 檔,${ind.scored} 檔有完整分數;滑鼠移到「判定」可看未通過的條件。★ 為今日精選。</p>` : '<div class="note">尚無資料。</div>'}
+      <p class="foot-note">產業內共 ${ind.count} 檔,${ind.scored} 檔有完整分數;滑鼠移到「判定」可看未通過的條件。</p>` : '<div class="note">尚無資料。</div>'}
     </section>`;
   document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { location.hash = `sector=${b.dataset.m}`; });
   document.querySelectorAll(".inds button").forEach(b => b.onclick = () => { history.replaceState(null, "", link(b.dataset.g)); renderSectors(`${mk.key}/${b.dataset.g}`); });
@@ -403,20 +415,20 @@ function stored(sym) {
 }
 
 function dcard(res, tok, state = {}) {
-  if (res.error) return `<article class="dcard"><div class="hd"><span class="badge na">? 找不到</span><b>${esc(tok)}</b></div><div class="sum">${esc(res.error)}。台股可輸入代號或中文名稱,美股可輸入代號或英文名稱。</div></article>`;
-  if (state.loading) return `<article class="dcard loading"><div class="hd"><span class="badge na">…</span><b>${esc(res.name)}</b><span class="sym">${esc(res.sym)}</span></div>
+  if (res.error) return `<article class="dcard"><div class="hd"><span class="st na">找不到</span><b>${esc(tok)}</b></div><div class="sum">${esc(res.error)}。台股可輸入代號或中文名稱,美股可輸入代號或英文名稱。</div></article>`;
+  if (state.loading) return `<article class="dcard loading"><div class="hd"><span class="st na">診斷中</span><b>${esc(res.name)}</b><span class="sym">${esc(res.sym)}</span></div>
     <div class="sum"><span class="spin"></span>正在抓取最新股價、財報${res.market === "tw" ? "與籌碼" : ""}資料並評分…</div></article>`;
   const r = state.row;
-  if (!r) return `<article class="dcard"><div class="hd"><span class="badge na">? 無法診斷</span><b>${esc(res.name)}</b><span class="sym">${esc(res.sym)}</span></div>
+  if (!r) return `<article class="dcard"><div class="hd"><span class="st na">無法診斷</span><b>${esc(res.name)}</b><span class="sym">${esc(res.sym)}</span></div>
     <div class="sum">${esc(state.error || "沒有資料")}</div></article>`;
   const d = r.diagnosis, [klass, icon] = LEVEL[d.level] || LEVEL["資料不足"];
   const li = xs => xs.length ? xs.map(x => `<li>${esc(x.label)} <b>${esc(x.value)}</b> <span>(${esc(x.section)})</span></li>`).join("") : "<li><span>無</span></li>";
   const chips = chipsHtml(r), mk = CFG.markets?.[res.market]?.name || "";
   const noFund = res.market === "us" && r.fundamental?.score == null;
   return `<article class="dcard">
-    <div class="hd"><span class="badge ${klass}">${icon} ${esc(d.level)}</span><span class="nm" style="font-weight:700;font-size:18px">${esc(r.name)}</span>
-      <span class="sym">${esc(r.symbol)}</span><span class="sub" style="margin:0">${esc(r.industry || r.sector || "")}</span>
-      <span class="total" style="margin-left:auto;font:600 26px var(--mono)" title="綜合分數">${num(r.score)}</span></div>
+    <div class="hd"><span class="nm">${esc(r.name)}</span><span class="sym" style="margin:0">${esc(r.symbol)}</span><span class="dmeta">${esc(r.industry || r.sector || "")}</span>
+      <span class="st ${klass}">${esc(d.level)}</span>
+      <span class="total" title="綜合分數">${num(r.score)}</span></div>
     ${res.note ? `<div class="dmeta">${esc(res.note)}</div>` : ""}
     ${state.error ? `<div class="dwarn">即時資料暫時無法取得(${esc(state.error)}),以下是 ${esc(state.date)} 的結果。</div>` : ""}
     <div class="sum">${esc(d.summary)}${r.pick && !r.live && state.date === DATA.date ? " 名列今日精選。" : ""}</div>
@@ -424,7 +436,7 @@ function dcard(res, tok, state = {}) {
     <div class="meters">${meters(r)}</div>
     <div class="sw"><div><h3>優勢</h3><ul>${li(d.strengths)}</ul></div><div><h3>弱點</h3><ul>${li(d.weaknesses)}</ul></div></div>
     ${lvHtml(r)}
-    ${chips ? `<div class="chips">${chips}</div>` : ""}
+    ${chips ? `<div class="sigs">${chips}</div>` : ""}
     <div class="dmeta">${r.live ? "即時診斷 · 股價資料至" : "資料日期"} ${esc(state.date || r.date || "")}(${esc(mk)})${r.live && r.fundamental?.metrics?.period ? ` · 財報 ${esc(r.fundamental.metrics.period)}` : ""}</div>
   </article>`;
 }
@@ -470,12 +482,12 @@ function renderDiag(q = "") {
   const recent = Object.entries(DIAG).sort((a, b) => (b[1].requested || b[1].date).localeCompare(a[1].requested || a[1].date)).slice(0, 24);
   const examples = ["台積電", "2454", "長榮", "AAPL", "輝達", "microsoft"];
   document.getElementById("market").innerHTML = `
-    <section><h2>個股診斷</h2>
+    <section>
       <form class="diag-form" id="df"><input id="dq" type="search" value="${esc(q)}" placeholder="輸入股票代號或公司名稱,例如:2330 聯發科 AAPL 輝達" aria-label="股票代號或公司名稱">
         <button class="btn" type="submit">診斷</button></form>
       <p class="hint">台股、美股都可以,可一次輸入多檔(以空白或逗號分隔)。按「診斷」會即時抓取最新股價、財報${CFG.markets?.tw ? "與台股籌碼" : ""}資料,用與每日選股相同的規則評分,每檔約 2–5 秒,不需要登入。
         試試看:${examples.map(e => `<a href="#diag=${encodeURIComponent(e)}">${esc(e)}</a>`).join(" ")}</p>
-      ${recent.length ? `<div class="recent">最近診斷:${recent.map(([s, e]) => `<button data-s="${esc(s)}">${esc(e.row.name)}</button>`).join("")}</div>` : ""}
+      ${recent.length ? `<div class="recent">最近診斷 ${recent.map(([s, e]) => `<button data-s="${esc(s)}">${esc(e.row.name)}</button>`).join("")}</div>` : ""}
       <div class="dcards" id="dres"></div>
     </section>`;
   const input = document.getElementById("dq");
