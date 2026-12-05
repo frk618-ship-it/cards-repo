@@ -213,9 +213,9 @@ function levels(m, market) {
   const entry = roundPrice(ma20, market), hi52 = m.high_52w;
   let status, note;
   if (p < ma60 || ma20 < ma60) { status = "weak"; note = `趨勢偏弱(股價或月線在季線 ${roundPrice(ma60, market)} 之下),暫不建議進場`; }
-  else if (p > hi) { status = "wait"; note = `現價高於進場區間 ${((p / hi - 1) * 100).toFixed(1)}%,等待拉回`; }
+  else if (p > hi) { status = "wait"; note = `可買進;現價高於進場區間 ${((p / hi - 1) * 100).toFixed(1)}%,追價風險較高,建議分批`; }
   else if (p >= lo) { status = "buy"; note = "現價位於進場區間,可分批進場"; }
-  else { status = "below"; note = "跌破月線但仍在季線之上,等站回月線再考慮"; }
+  else { status = "below"; note = "可買進;現價低於月線但仍在季線之上,留意停損"; }
   return {entry, entry_low: lo, entry_high: hi, stop, target,
           resistance: hi52 && entry < hi52 && hi52 < target ? roundPrice(hi52, market) : null,
           status, note, risk_now: p > stop ? (p - stop) / p : null};

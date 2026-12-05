@@ -230,21 +230,21 @@ function meter(label, v) {
 }
 const meters = r => `<div class="scores">${meter("技術", r.technical.score) + meter("財務", r.fundamental.score) + (r.chip ? meter("籌碼", r.chip.score) : "")}</div>`;
 const chipsHtml = r => signals(r).map(x => WARN.has(x) ? `<span class="w">${esc(x)}</span>` : esc(x)).join(" · ");
-const ST = {buy: "可分批進場", wait: "等待拉回", below: "等站回月線", weak: "趨勢偏弱"};
+const ST = {buy: "可分批進場", wait: "可買進(追價風險較高)", below: "可買進(低於月線)", weak: "趨勢偏弱"};
 
 /* 建議進出場點位(levels.py / live.js 依技術面規則計算,僅供參考) */
 function lvHtml(r) {
   const L = r.levels;
   if (!L) return "";
   const px = v => v == null ? "—" : Number(v).toLocaleString("en-US", {maximumFractionDigits: 2});
-  return `<div class="plan" title="規則:進場區間 = 月線 MA20 ± 0.5 ATR;停損 = MA20 − 2 ATR;目標 = 風險報酬比 1:2。出場:收盤跌破停損價或季線;達目標價分批獲利,停損上移至成本。">
+  return `<div class="plan" title="進場區間 = 月線 MA20 ± 0.5 ATR(追價風險最低的位置);停損 = MA20 − 2 ATR,收盤跌破即出場;參考目標 = 風險報酬比 1:2。">
     <span class="st ${esc(L.status)}">${esc(ST[L.status] || L.status)}</span>
     <span><span class="lbl">進場</span>${px(L.entry_low)}–${px(L.entry_high)}</span>
     <span><span class="lbl">停損</span><span class="down">${px(L.stop)}</span></span>
-    <span><span class="lbl">目標</span><span class="up">${px(L.target)}</span></span>
+    <span><span class="lbl">參考目標</span><span class="up">${px(L.target)}</span></span>
     ${L.resistance ? `<span><span class="lbl">壓力(52週高)</span>${px(L.resistance)}</span>`
       : L.risk_now != null ? `<span><span class="lbl">現價買進風險</span>${pct(-L.risk_now)}</span>` : ""}
-    <span class="why">${esc(L.note)}</span>
+    <span class="why">${esc(L.note.replace(/^可買進;/, ""))}</span>
   </div>`;
 }
 
@@ -311,7 +311,7 @@ function render(m) {
     <p class="note">${esc(formula)}。${bench} ${m.chip_note ? `<b>${esc(m.chip_note)}</b>。` : ""} ${summary ? esc(summary) : ""}</p>
     <section><div class="sechd"><h2>精選 ${m.picks.length} 檔</h2>${tally(m.picks.map(s => rows[s]))}</div>
       ${m.picks.length ? `<div class="picks">${m.picks.map((s, i) => card(rows[s], i)).join("")}</div>
-        <p class="foot-note">點位依月線與 ATR 計算:進場 = 月線 ± 0.5 ATR,停損 = 月線 − 2 ATR,目標 = 風險報酬比 1:2。收盤跌破停損或季線出場;僅供參考。</p>` : '<p class="note">本次沒有股票同時通過必要條件與分數門檻。</p>'}
+        <p class="foot-note">點位依月線與 ATR 計算,當作風險參考:收盤跌破停損價就出場。回測顯示「等拉回才買」與「跌破季線、達目標就賣」都會讓報酬變差,所以不必等拉回;但離進場區間越遠,追價風險越高,建議分批。僅供參考。</p>` : '<p class="note">本次沒有股票同時通過必要條件與分數門檻。</p>'}
     </section>
     <section><h2>完整排名(${m.rows.length} 檔)</h2>
       <div class="tools"><input type="search" id="q" placeholder="搜尋代號或名稱" aria-label="搜尋代號或名稱">
