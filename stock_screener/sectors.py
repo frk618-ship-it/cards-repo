@@ -1,0 +1,165 @@
+"""產業(類股)績優排名:台股全部上市櫃普通股、美股市值約 50 億美元以上的公司,依產業分組排名。
+
+- 技術面:Yahoo 日 K(與每日選股相同);財務面:``tw_fundamentals.json`` / ``us_fundamentals.json``
+  (GitHub Actions 每天輪流更新,本益比、PEG、殖利率用最新股價重算)。
+- 台股籌碼面需要逐檔向 FinMind 取資料,全市場超過免費額度,所以產業排名不計籌碼,
+  綜合分數 = 技術面與財務面依設定權重的比例(台股 35:45)。
+- 判定規則與每日選股相同:通過必要條件且綜合分數 ≥ min_score 為績優股。
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+from pathlib import Path
+
+import pandas as pd
+
+from .config import Config
+from .scoring import (FINANCIAL_SECTORS, NOT_FOR_FINANCIALS, _ret, check_filters, composite, ramp, technical,
+                      weighted)
+
+log = logging.getLogger(__name__)
+
+TOP = 20                     # 每個產業列出前幾名
+MIN_GROUP = 3                # 少於這麼多檔有分數的產業不列出
+
+# FinMind 台股產業別:同一類別在上市 / 上櫃名稱不同時合併;非普通股的類別排除
+TW_MERGE = {"其他電子類": "其他電子業", "電子通路類": "電子通路業", "數位雲端類": "數位雲端", "綠能環保類": "綠能環保",
+            "居家生活類": "居家生活", "運動休閒類": "運動休閒", "觀光餐旅": "觀光事業", "金融業": "金融保險",
+            "創新版股票": "創新板", "創新板股票": "創新板", "電子工業": "其他電子業"}
+TW_SKIP = {"ETF", "上櫃指數股票型基金(ETF)", "上櫃ETF", "ETN", "指數投資證券(ETN)", "所有證券", "存託憑證",
+           "Index", "受益證券", "大盤", ""}
+US_SECTORS = {"Technology": "科技", "Financial Services": "金融", "Healthcare": "醫療保健",
+              "Consumer Cyclical": "非必需消費", "Consumer Defensive": "必需消費", "Industrials": "工業",
+              "Communication Services": "通訊服務", "Energy": "能源", "Basic Materials": "原物料",
+              "Real Estate": "不動產", "Utilities": "公用事業"}
+
+
+def tw_industry(name: str) -> str | None:
+    name = TW_MERGE.get(name, name)
+    return None if name in TW_SKIP else name
+
+
+def tw_universe(tw_list: list[list[str]]) -> dict[str, tuple[str, str]]:
+    """台股普通股:{代號: (名稱, 產業)}(四碼、非 00 開頭、排除 ETF / 存託憑證等類別)。"""
+    out = {}
+    for s in tw_list:
+        sid, name, kind = s[0], s[1], s[2]
+        ind = tw_industry(s[3] if len(s) > 3 else "")
+        if ind and re.fullmatch(r"[1-9]\d{3}", sid):
+            out[sid + (".TW" if kind == "twse" else ".TWO")] = (name, ind)
+    return out
+
+
+def metrics_now(entry: dict, price: float | None) -> dict | None:
+    """儲存的財務指標,用最新股價重算本益比、PEG、殖利率、市值(與 live.js 的 usMetrics 相同)。"""
+    m = dict(entry.get("m") or {})
+    if not m:
+        return None
+    if m.get("eps") is not None and price:
+        m["pe"] = price / m["eps"] if m["eps"] > 0 else None
+    eg = m.get("earnings_growth")
+    m["peg"] = m["pe"] / (eg * 100) if m.get("pe") is not None and eg is not None and eg > 0 else None
+    if entry.get("dr") is not None and price:
+        m["dividend_yield"] = entry["dr"] / price
+    if entry.get("p") and m.get("market_cap") and price:
+        m["market_cap"] = m["market_cap"] * price / entry["p"]
+    return m
+
+
+def fundamental_from_metrics(m: dict | None, spec: dict, financial: bool) -> dict:
+    out: dict = {"metrics": m or {}, "parts": {}, "score": None, "coverage": 0.0, "financial": financial}
+    if not m:
+        return out
+    parts = {}
+    for key, c in spec.items():
+        if financial and key in NOT_FOR_FINANCIALS:
+            continue
+        v = m.get(key)
+        if key == "pe" and v is None and m.get("eps") is not None and m["eps"] <= 0:
+            parts[key] = 0.0
+            continue
+        s = ramp(v, float(c.get("bad", 0)), float(c.get("good", 1)))
+        parts[key] = round(s, 3) if s is not None else None
+    out["score"], out["coverage"] = weighted(parts, {k: v for k, v in spec.items() if k in parts})
+    out["parts"] = parts
+    return out
+
+
+def _level(score, excluded, min_score) -> str:
+    if score is None:
+        return "資料不足"
+    if not excluded and score >= min_score:
+        return "績優股"
+    return "觀察" if score >= min_score - 10 else "不符合"
+
+
+def rank_market(cfg: Config, key: str, members: dict[str, tuple[str, str]], store: dict,
+                prices: dict[str, pd.DataFrame], bench: pd.Series | None, picks: set[str] = frozenset()) -> dict:
+    """``members``: {代號: (名稱, 產業)};``store``: 財務資料 stocks。回傳產業排名(只留每產業前 TOP 名)。"""
+    mk = cfg.markets[key]
+    weights = {k: w for k, w in mk.weights.items() if k != "chip"}
+    groups: dict[str, list[dict]] = {}
+    for sym, (name, ind) in members.items():
+        df = prices.get(sym)
+        if df is None or df.empty:
+            continue
+        e = store.get(sym) or {}
+        tech = technical(df, bench, mk.technical)
+        price = tech["metrics"].get("price")
+        fin = bool(e.get("f")) or ind in ("金融保險",) or e.get("s") in FINANCIAL_SECTORS
+        fund = fundamental_from_metrics(metrics_now(e, price), mk.fundamental, fin)
+        score = composite({"technical": tech["score"], "fundamental": fund["score"]}, weights)
+        excluded = check_filters(tech, fund, mk, cfg.filters)
+        tm, fm = tech["metrics"], fund["metrics"]
+        groups.setdefault(ind, []).append({
+            "symbol": sym, "name": name, "sub": e.get("i", "") if key != "tw" else "", "score": score, "technical": tech["score"], "fundamental": fund["score"],
+            "level": _level(score, excluded, cfg.min_score), "excluded": excluded, "pick": sym in picks,
+            "price": tm.get("price"), "ret_6m": tm.get("ret_6m"), "roe": fm.get("roe"), "pe": fm.get("pe"),
+            "dividend_yield": fm.get("dividend_yield"), "revenue_growth": fm.get("revenue_growth"),
+            "market_cap": fm.get("market_cap"),
+        })
+    industries = []
+    for ind, rows in groups.items():
+        scored = [r for r in rows if r["score"] is not None]
+        if len(scored) < MIN_GROUP:
+            continue
+        rows.sort(key=lambda r: (r["score"] is not None, r["score"] or 0), reverse=True)
+        for i, r in enumerate(rows, 1):
+            r["rank"] = i
+        good = [r for r in rows if r["level"] == "績優股"]
+        industries.append({
+            "name": ind, "count": len(rows), "scored": len(scored), "good": len(good),
+            "avg": round(sum(r["score"] for r in scored) / len(scored), 1),
+            "top": rows[:TOP],
+        })
+    industries.sort(key=lambda g: (g["good"], g["avg"]), reverse=True)
+    return {"key": key, "name": mk.name, "weights": weights,
+            "benchmark_ret_3m": _ret(bench, 63) if bench is not None else None,
+            "stocks": sum(g["count"] for g in industries), "industries": industries}
+
+
+def save(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    def clean(o):
+        if isinstance(o, float):
+            return None if o != o or o in (float("inf"), float("-inf")) else round(o, 4)
+        if isinstance(o, dict):
+            return {k: clean(v) for k, v in o.items()}
+        if isinstance(o, list):
+            return [clean(v) for v in o]
+        return o
+
+    path.write_text(json.dumps(clean(data), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def load(path: Path) -> dict | None:
+    if path.exists():
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            return None
+    return None

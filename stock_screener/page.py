@@ -31,12 +31,13 @@ def page_config(cfg) -> dict:
 
 def render_page(snapshot: dict | None, past: list[dict] | None = None, diagnoses: dict | None = None,
                 tw_list: list | None = None, aliases: dict | None = None, repo: str = "",
-                us_list: list | None = None, config: dict | None = None) -> str:
+                us_list: list | None = None, config: dict | None = None, sectors: dict | None = None) -> str:
     html = TEMPLATE.read_text(encoding="utf-8")
     for key, val in (("/*__DATA__*/null", snapshot), ("/*__HISTORY__*/[]", past or []),
                      ("/*__DIAG__*/{}", diagnoses or {}), ("/*__TWLIST__*/[]", tw_list or []),
                      ("/*__ALIASES__*/{}", aliases or {}), ('/*__REPO__*/""', repo or ""),
-                     ("/*__USLIST__*/[]", us_list or []), ("/*__CONFIG__*/{}", config or {})):
+                     ("/*__USLIST__*/[]", us_list or []), ("/*__CONFIG__*/{}", config or {}),
+                     ("/*__SECTORS__*/null", sectors if sectors and sectors.get("markets") else None)):
         html = html.replace(key, _js(val), 1)
     return html.replace("/*__LIVE__*/", LIVE_JS.read_text(encoding="utf-8").replace("</", "<\\/"), 1)
 
@@ -52,7 +53,10 @@ def write_site(snapshot: dict | None, out_dir: Path, reports_dir: Path | None = 
     page = out_dir / "index.html"
     tw = [s[:4] for s in (tw_list or [])]
     us_store = us_store or {"stocks": {}}
-    page.write_text(render_page(snapshot, past, diagnoses, tw, aliases, repo, page_list(us_store), page_config(cfg)),
-                    encoding="utf-8")
+    from .sectors import load as load_sectors
+
+    sectors = load_sectors(reports_dir / "sectors.json") if reports_dir else None
+    page.write_text(render_page(snapshot, past, diagnoses, tw, aliases, repo, page_list(us_store), page_config(cfg),
+                                sectors), encoding="utf-8")
     (out_dir / "us_fundamentals.json").write_text(_js(us_store.get("stocks", {})), encoding="utf-8")
     return page
