@@ -153,6 +153,11 @@ def test_run_pipeline_picks_and_reports(tmp_path):
     assert 'src="https://hits.sh/frk618-ship-it.github.io/stock-screener.svg?' in page and 'referrerpolicy="no-referrer"' in page
     assert "github_pat" not in page and "LIVE.diagnose" in page and '"min_score":60' in page   # 瀏覽器端即時診斷
     assert (tmp_path / "site" / "stocks" / "us_fundamentals.json").read_text(encoding="utf-8") == "{}"
+    site = tmp_path / "site" / "stocks"                    # App(PWA):manifest、service worker、圖示
+    manifest = json.loads((site / "manifest.webmanifest").read_text(encoding="utf-8"))
+    assert manifest["display"] == "standalone" and all((site / i["src"]).exists() for i in manifest["icons"])
+    assert (site / "sw.js").exists() and (site / "apple-touch-icon.png").exists()
+    assert 'rel="manifest" href="manifest.webmanifest"' in page and 'serviceWorker.register("sw.js")' in page
     empty = write_site(None, tmp_path / "empty").read_text(encoding="utf-8")
     assert "const DATA = null" in empty
 

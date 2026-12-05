@@ -102,6 +102,16 @@ reports/stocks/YYYY-MM-DD.md / .json、GitHub Pages
   台股 / 美股財務資料(`tw_fundamentals.json`、`us_fundamentals.json`),再抓全部股價計算排名(`reports/stocks/sectors.json`),然後重新發布網頁。
 - 命令列:`python -m stock_screener tw-fundamentals --max 50`、`python -m stock_screener sectors`。
 
+## 安裝成 App(手機 / 電腦)
+
+網站是 PWA(漸進式網頁應用程式),不用上架 App Store,直接從網站安裝:
+
+- **Android / 電腦(Chrome、Edge)**:開啟網站,點右上角的「安裝 App」按鈕(或瀏覽器網址列的安裝圖示)。
+- **iPhone / iPad**:用 Safari 開啟網站,點下方「分享」→「加入主畫面」。網站上的「安裝 App」按鈕也會顯示這個說明。
+
+安裝後會以全螢幕、獨立視窗開啟,有自己的圖示。內容和網站同步:連線時永遠讀取最新選股結果;離線時顯示上次存下的版本(個股即時診斷需要連線)。
+相關檔案在 `stock_screener/static/`(manifest、service worker `sw.js`、圖示),建置網頁時會一起輸出。
+
 ## 使用方式
 
 ```bash
