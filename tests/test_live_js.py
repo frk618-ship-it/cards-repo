@@ -99,6 +99,16 @@ def test_tw_statements_ttm():
                  "statements": {"income": inc, "balance": bal, "cashflow": cf,
                                 "per": [{"date": "2026-07-01", "dividend_yield": 3.0, "PBR": 2}],
                                 "holding": [{"date": "2026-07-01", "NumberOfSharesIssued": 10}], "price": 50}})["tw"]
+    from stock_screener.backtest import tw_metrics                       # 回測用的 Python 版必須一致
+    py = tw_metrics({"income": inc, "balance": bal, "cashflow": cf,
+                     "per": [{"date": "2026-07-01", "dividend_yield": 3.0}],
+                     "holding": [{"date": "2026-07-01", "NumberOfSharesIssued": 10}]}, "2026-12-31", 50)
+    for k, v in py.items():
+        assert close_enough(js.get(k), v), k
+    early = tw_metrics({"income": inc, "balance": bal, "cashflow": cf}, "2026-08-01", 50)   # Q2 季報 8/14 才公告
+    assert close_enough(early["eps"], 1.0 + 1.1 + 1.2 + 1.3) and early["revenue_growth"] is None   # 只到 2026Q1
+    assert early["debt_to_equity"] is None                               # 6/30 的資產負債表也還沒公告
+
     ttm_rev, ttm_ni = 110 + 120 + 130 + 140, 11 + 12 + 13 + 14
     assert close_enough(js["roe"], ttm_ni / 190)
     assert close_enough(js["gross_margin"], (45 + 50 + 55 + 60) / ttm_rev)
