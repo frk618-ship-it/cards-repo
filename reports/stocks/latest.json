@@ -1,6 +1,6 @@
 {
- "date": "2026-12-05",
- "generated_at": "2026-12-05T03:50:39+00:00",
+ "date": "2026-12-06",
+ "generated_at": "2026-12-05T16:03:38+00:00",
  "settings": {
   "top_n": 10,
   "min_score": 60.0,
@@ -72,6 +72,8 @@
        "d": 76.6033,
        "macd_hist": 1.7349,
        "off_52w_high": 0.0291,
+       "high_52w": 274.5,
+       "atr": 10.2385,
        "vol_ratio": 1.9458,
        "avg_turnover": 4962586401.75
       },
@@ -162,6 +164,17 @@
      },
      "score": 87.0,
      "excluded": [],
+     "levels": {
+      "entry": 253.5,
+      "entry_low": 248.0,
+      "entry_high": 258.5,
+      "stop": 232.5,
+      "target": 294.5,
+      "resistance": 274.5,
+      "status": "wait",
+      "note": "現價高於進場區間 3.1%,等待拉回",
+      "risk_now": 0.1276
+     },
      "rank": 1,
      "pick": true,
      "diagnosis": {
@@ -247,6 +260,8 @@
        "d": 42.3202,
        "macd_hist": 0.2478,
        "off_52w_high": 0.1579,
+       "high_52w": 47.5,
+       "atr": 2.0648,
        "vol_ratio": 2.7355,
        "avg_turnover": 2677187980.7253
       },
@@ -332,6 +347,17 @@
      },
      "score": 72.7,
      "excluded": [],
+     "levels": {
+      "entry": 39.35,
+      "entry_low": 38.3,
+      "entry_high": 40.4,
+      "stop": 35.2,
+      "target": 47.65,
+      "resistance": 47.5,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 42.95 之下),暫不建議進場",
+      "risk_now": 0.12
+     },
      "rank": 2,
      "pick": true,
      "diagnosis": {
@@ -425,6 +451,8 @@
        "d": 76.4991,
        "macd_hist": 10.3129,
        "off_52w_high": 0.183,
+       "high_52w": 754.0,
+       "atr": 33.7669,
        "vol_ratio": 1.025,
        "avg_turnover": 1421432252.65
       },
@@ -513,6 +541,17 @@
      },
      "score": 72.1,
      "excluded": [],
+     "levels": {
+      "entry": 589.0,
+      "entry_low": 571.0,
+      "entry_high": 606.0,
+      "stop": 521.0,
+      "target": 724.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 654 之下),暫不建議進場",
+      "risk_now": 0.1542
+     },
      "rank": 3,
      "pick": true,
      "diagnosis": {
@@ -614,6 +653,8 @@
        "d": 60.7564,
        "macd_hist": 0.6902,
        "off_52w_high": 0.3341,
+       "high_52w": 129.0,
+       "atr": 5.677,
        "vol_ratio": 0.3437,
        "avg_turnover": 1747529730.1538
       },
@@ -700,6 +741,17 @@
      },
      "score": 70.8,
      "excluded": [],
+     "levels": {
+      "entry": 87.1,
+      "entry_low": 84.2,
+      "entry_high": 90.0,
+      "stop": 75.7,
+      "target": 110.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 94.2 之下),暫不建議進場",
+      "risk_now": 0.1187
+     },
      "rank": 4,
      "pick": true,
      "diagnosis": {
@@ -809,6 +861,8 @@
        "d": 57.2394,
        "macd_hist": 0.7569,
        "off_52w_high": 0.2268,
+       "high_52w": 134.5,
+       "atr": 5.6578,
        "vol_ratio": 2.0414,
        "avg_turnover": 2069939846.8705
       },
@@ -897,6 +951,17 @@
      },
      "score": 70.6,
      "excluded": [],
+     "levels": {
+      "entry": 104.0,
+      "entry_low": 100.5,
+      "entry_high": 107.0,
+      "stop": 92.4,
+      "target": 126.5,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 112 之下),暫不建議進場",
+      "risk_now": 0.1115
+     },
      "rank": 5,
      "pick": true,
      "diagnosis": {
@@ -998,6 +1063,8 @@
        "d": 58.6072,
        "macd_hist": 0.2306,
        "off_52w_high": 0.1426,
+       "high_52w": 67.3,
+       "atr": 2.2086,
        "vol_ratio": 0.4629,
        "avg_turnover": 934339838.6807
       },
@@ -1086,6 +1153,17 @@
      },
      "score": 68.8,
      "excluded": [],
+     "levels": {
+      "entry": 57.4,
+      "entry_low": 56.2,
+      "entry_high": 58.5,
+      "stop": 52.9,
+      "target": 66.3,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 59.8 之下),暫不建議進場",
+      "risk_now": 0.0832
+     },
      "rank": 6,
      "pick": true,
      "diagnosis": {
@@ -1195,6 +1273,8 @@
        "d": 68.703,
        "macd_hist": 71.0168,
        "off_52w_high": 0.2459,
+       "high_52w": 5596.259,
+       "atr": 330.6795,
        "vol_ratio": 1.5764,
        "avg_turnover": 14106617185.0
       },
@@ -1283,6 +1363,17 @@
      },
      "score": 68.7,
      "excluded": [],
+     "levels": {
+      "entry": 3745.0,
+      "entry_low": 3575.0,
+      "entry_high": 3910.0,
+      "stop": 3080.0,
+      "target": 5070.0,
+      "resistance": null,
+      "status": "wait",
+      "note": "現價高於進場區間 7.9%,等待拉回",
+      "risk_now": 0.2701
+     },
      "rank": 7,
      "pick": true,
      "diagnosis": {
@@ -1400,6 +1491,8 @@
        "d": 67.3228,
        "macd_hist": 0.2248,
        "off_52w_high": 0.1415,
+       "high_52w": 74.2,
+       "atr": 2.8013,
        "vol_ratio": 1.3381,
        "avg_turnover": 2286218760.7948
       },
@@ -1481,6 +1574,17 @@
      },
      "score": 68.4,
      "excluded": [],
+     "levels": {
+      "entry": 65.7,
+      "entry_low": 64.3,
+      "entry_high": 67.2,
+      "stop": 60.1,
+      "target": 77.0,
+      "resistance": 74.2,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 68.7 之下),暫不建議進場",
+      "risk_now": 0.0565
+     },
      "rank": 8,
      "pick": true,
      "diagnosis": {
@@ -1574,6 +1678,8 @@
        "d": 61.9381,
        "macd_hist": 4.6127,
        "off_52w_high": 0.2615,
+       "high_52w": 608.0,
+       "atr": 21.7642,
        "vol_ratio": 1.0252,
        "avg_turnover": 1862169195.9
       },
@@ -1663,6 +1769,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 452.5,
+      "entry_low": 441.5,
+      "entry_high": 463.5,
+      "stop": 408.5,
+      "target": 540.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 520 之下),暫不建議進場",
+      "risk_now": 0.0902
+     },
      "rank": 9,
      "pick": false,
      "diagnosis": {
@@ -1782,6 +1899,8 @@
        "d": 70.667,
        "macd_hist": 148.8574,
        "off_52w_high": 0.3145,
+       "high_52w": 7440.0,
+       "atr": 487.2195,
        "vol_ratio": 0.8557,
        "avg_turnover": 10875392317.5
       },
@@ -1867,6 +1986,17 @@
      },
      "score": 67.3,
      "excluded": [],
+     "levels": {
+      "entry": 4885.0,
+      "entry_low": 4640.0,
+      "entry_high": 5130.0,
+      "stop": 3910.0,
+      "target": 6835.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 5830 之下),暫不建議進場",
+      "risk_now": 0.2333
+     },
      "rank": 10,
      "pick": true,
      "diagnosis": {
@@ -1984,6 +2114,8 @@
        "d": 32.452,
        "macd_hist": -1.0185,
        "off_52w_high": 0.0585,
+       "high_52w": 171.0,
+       "atr": 4.5877,
        "vol_ratio": 1.7431,
        "avg_turnover": 4902562871.85
       },
@@ -2072,6 +2204,17 @@
      },
      "score": 65.3,
      "excluded": [],
+     "levels": {
+      "entry": 163.0,
+      "entry_low": 160.5,
+      "entry_high": 165.5,
+      "stop": 153.5,
+      "target": 181.5,
+      "resistance": 171.0,
+      "status": "buy",
+      "note": "現價位於進場區間,可分批進場",
+      "risk_now": 0.0466
+     },
      "rank": 11,
      "pick": true,
      "diagnosis": {
@@ -2181,6 +2324,8 @@
        "d": 18.623,
        "macd_hist": -0.5571,
        "off_52w_high": 0.1062,
+       "high_52w": 136.5,
+       "atr": 3.6809,
        "vol_ratio": 1.5465,
        "avg_turnover": 1544156808.1
       },
@@ -2270,6 +2415,17 @@
      },
      "score": 65.1,
      "excluded": [],
+     "levels": {
+      "entry": 126.0,
+      "entry_low": 123.5,
+      "entry_high": 128.0,
+      "stop": 118.0,
+      "target": 141.0,
+      "resistance": 136.5,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 126.5 之下),暫不建議進場",
+      "risk_now": 0.0328
+     },
      "rank": 12,
      "pick": false,
      "diagnosis": {
@@ -2379,6 +2535,8 @@
        "d": 57.4412,
        "macd_hist": 0.1845,
        "off_52w_high": 0.257,
+       "high_52w": 936.7353,
+       "atr": 38.2509,
        "vol_ratio": 1.4589,
        "avg_turnover": 2617850708.8
       },
@@ -2465,6 +2623,17 @@
      },
      "score": 64.8,
      "excluded": [],
+     "levels": {
+      "entry": 723.0,
+      "entry_low": 703.0,
+      "entry_high": 742.0,
+      "stop": 646.0,
+      "target": 876.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 741 之下),暫不建議進場",
+      "risk_now": 0.0718
+     },
      "rank": 13,
      "pick": false,
      "diagnosis": {
@@ -2574,6 +2743,8 @@
        "d": 62.7439,
        "macd_hist": 3.0514,
        "off_52w_high": 0.2496,
+       "high_52w": 350.5,
+       "atr": 23.6417,
        "vol_ratio": 1.0661,
        "avg_turnover": 24983599009.925
       },
@@ -2660,6 +2831,17 @@
      },
      "score": 64.8,
      "excluded": [],
+     "levels": {
+      "entry": 259.5,
+      "entry_low": 247.5,
+      "entry_high": 271.5,
+      "stop": 212.0,
+      "target": 354.5,
+      "resistance": 350.5,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 269 之下),暫不建議進場",
+      "risk_now": 0.1939
+     },
      "rank": 14,
      "pick": false,
      "diagnosis": {
@@ -2777,6 +2959,8 @@
        "d": 73.0462,
        "macd_hist": 24.0755,
        "off_52w_high": 0.1274,
+       "high_52w": 2590.0,
+       "atr": 84.7402,
        "vol_ratio": 1.1292,
        "avg_turnover": 92074930424.75
       },
@@ -2863,6 +3047,17 @@
      },
      "score": 63.4,
      "excluded": [],
+     "levels": {
+      "entry": 2220.0,
+      "entry_low": 2175.0,
+      "entry_high": 2265.0,
+      "stop": 2050.0,
+      "target": 2565.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 2360 之下),暫不建議進場",
+      "risk_now": 0.0929
+     },
      "rank": 15,
      "pick": false,
      "diagnosis": {
@@ -2980,6 +3175,8 @@
        "d": 70.167,
        "macd_hist": 244.7052,
        "off_52w_high": 0.5204,
+       "high_52w": 15031.9791,
+       "atr": 661.5228,
        "vol_ratio": 1.1966,
        "avg_turnover": 5326814324.25
       },
@@ -3066,6 +3263,17 @@
      },
      "score": 60.1,
      "excluded": [],
+     "levels": {
+      "entry": 7145.0,
+      "entry_low": 6810.0,
+      "entry_high": 7480.0,
+      "stop": 5820.0,
+      "target": 9795.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 9710 之下),暫不建議進場",
+      "risk_now": 0.1928
+     },
      "rank": 16,
      "pick": false,
      "diagnosis": {
@@ -3183,6 +3391,8 @@
        "d": 76.7091,
        "macd_hist": 60.5018,
        "off_52w_high": 0.2284,
+       "high_52w": 3700.0,
+       "atr": 240.8789,
        "vol_ratio": 1.2427,
        "avg_turnover": 10693115177.5
       },
@@ -3270,6 +3480,17 @@
      },
      "score": 60.0,
      "excluded": [],
+     "levels": {
+      "entry": 2725.0,
+      "entry_low": 2605.0,
+      "entry_high": 2850.0,
+      "stop": 2240.0,
+      "target": 3690.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 3080 之下),暫不建議進場",
+      "risk_now": 0.2154
+     },
      "rank": 17,
      "pick": false,
      "diagnosis": {
@@ -3387,6 +3608,8 @@
        "d": 31.9141,
        "macd_hist": -0.1037,
        "off_52w_high": 0.1102,
+       "high_52w": 29.5,
+       "atr": 0.8193,
        "vol_ratio": 1.0774,
        "avg_turnover": 506728604.2881
       },
@@ -3471,6 +3694,17 @@
      },
      "score": 59.6,
      "excluded": [],
+     "levels": {
+      "entry": 27.15,
+      "entry_low": 26.7,
+      "entry_high": 27.6,
+      "stop": 25.5,
+      "target": 30.45,
+      "resistance": 29.5,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 27.3 之下),暫不建議進場",
+      "risk_now": 0.0286
+     },
      "rank": 18,
      "pick": false,
      "diagnosis": {
@@ -3588,6 +3822,8 @@
        "d": 57.5981,
        "macd_hist": 4.515,
        "off_52w_high": 0.2252,
+       "high_52w": 1030.0,
+       "atr": 36.8488,
        "vol_ratio": 1.2566,
        "avg_turnover": 2955621443.5
       },
@@ -3675,6 +3911,17 @@
      },
      "score": 57.9,
      "excluded": [],
+     "levels": {
+      "entry": 824.0,
+      "entry_low": 805.0,
+      "entry_high": 842.0,
+      "stop": 749.0,
+      "target": 971.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 910 之下),暫不建議進場",
+      "risk_now": 0.0614
+     },
      "rank": 19,
      "pick": false,
      "diagnosis": {
@@ -3792,6 +4039,8 @@
        "d": 28.4526,
        "macd_hist": -0.1525,
        "off_52w_high": 0.1518,
+       "high_52w": 44.8,
+       "atr": 1.9104,
        "vol_ratio": 2.6909,
        "avg_turnover": 2389362582.8331
       },
@@ -3877,6 +4126,17 @@
      },
      "score": 57.5,
      "excluded": [],
+     "levels": {
+      "entry": 39.4,
+      "entry_low": 38.4,
+      "entry_high": 40.35,
+      "stop": 35.55,
+      "target": 47.05,
+      "resistance": 44.8,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 40.1 之下),暫不建議進場",
+      "risk_now": 0.0645
+     },
      "rank": 20,
      "pick": false,
      "diagnosis": {
@@ -3994,6 +4254,8 @@
        "d": 66.2531,
        "macd_hist": 4.9344,
        "off_52w_high": 0.3354,
+       "high_52w": 328.0,
+       "atr": 16.9007,
        "vol_ratio": 1.4907,
        "avg_turnover": 3809373520.375
       },
@@ -4081,6 +4343,17 @@
      },
      "score": 57.4,
      "excluded": [],
+     "levels": {
+      "entry": 210.0,
+      "entry_low": 201.5,
+      "entry_high": 219.0,
+      "stop": 176.0,
+      "target": 278.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 250 之下),暫不建議進場",
+      "risk_now": 0.1927
+     },
      "rank": 21,
      "pick": false,
      "diagnosis": {
@@ -4198,6 +4471,8 @@
        "d": 67.3732,
        "macd_hist": 60.9497,
        "off_52w_high": 0.5364,
+       "high_52w": 2771.558,
+       "atr": 122.4001,
        "vol_ratio": 1.3485,
        "avg_turnover": 4601918580.85
       },
@@ -4287,6 +4562,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 1185.0,
+      "entry_low": 1120.0,
+      "entry_high": 1250.0,
+      "stop": 940.0,
+      "target": 1680.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 1775 之下),暫不建議進場",
+      "risk_now": 0.2685
+     },
      "rank": 22,
      "pick": false,
      "diagnosis": {
@@ -4406,6 +4692,8 @@
        "d": 66.2475,
        "macd_hist": 13.0381,
        "off_52w_high": 0.6852,
+       "high_52w": 1220.0,
+       "atr": 32.7758,
        "vol_ratio": 1.1357,
        "avg_turnover": 16260794482.25
       },
@@ -4492,6 +4780,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 367.0,
+      "entry_low": 350.0,
+      "entry_high": 383.5,
+      "stop": 301.0,
+      "target": 498.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 489 之下),暫不建議進場",
+      "risk_now": 0.2161
+     },
      "rank": 23,
      "pick": false,
      "diagnosis": {
@@ -4611,6 +4910,8 @@
        "d": 71.7459,
        "macd_hist": 1.6146,
        "off_52w_high": 0.2039,
+       "high_52w": 206.0,
+       "atr": 8.7408,
        "vol_ratio": 0.7014,
        "avg_turnover": 4622036316.725
       },
@@ -4698,6 +4999,17 @@
      },
      "score": 56.1,
      "excluded": [],
+     "levels": {
+      "entry": 163.0,
+      "entry_low": 158.5,
+      "entry_high": 167.5,
+      "stop": 145.0,
+      "target": 198.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 177.5 之下),暫不建議進場",
+      "risk_now": 0.1159
+     },
      "rank": 24,
      "pick": false,
      "diagnosis": {
@@ -4815,6 +5127,8 @@
        "d": 20.3181,
        "macd_hist": -0.3452,
        "off_52w_high": 0.1197,
+       "high_52w": 117.0,
+       "atr": 3.0913,
        "vol_ratio": 1.1834,
        "avg_turnover": 1004750443.05
       },
@@ -4903,6 +5217,17 @@
      },
      "score": 56.0,
      "excluded": [],
+     "levels": {
+      "entry": 105.5,
+      "entry_low": 104.0,
+      "entry_high": 107.5,
+      "stop": 99.4,
+      "target": 118.0,
+      "resistance": 117.0,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 107.5 之下),暫不建議進場",
+      "risk_now": 0.035
+     },
      "rank": 25,
      "pick": false,
      "diagnosis": {
@@ -5012,6 +5337,8 @@
        "d": 17.3031,
        "macd_hist": -0.517,
        "off_52w_high": 0.1602,
+       "high_52w": 56.5,
+       "atr": 2.353,
        "vol_ratio": 2.0029,
        "avg_turnover": 2825535850.1574
       },
@@ -5096,6 +5423,17 @@
      },
      "score": 55.9,
      "excluded": [],
+     "levels": {
+      "entry": 51.5,
+      "entry_low": 50.2,
+      "entry_high": 52.7,
+      "stop": 46.7,
+      "target": 60.9,
+      "resistance": 56.5,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 51.7 之下),暫不建議進場",
+      "risk_now": 0.0158
+     },
      "rank": 26,
      "pick": false,
      "diagnosis": {
@@ -5213,6 +5551,8 @@
        "d": 76.4908,
        "macd_hist": 176.2354,
        "off_52w_high": 0.306,
+       "high_52w": 6440.5909,
+       "atr": 369.8183,
        "vol_ratio": 1.8855,
        "avg_turnover": 20330626855.75
       },
@@ -5301,6 +5641,17 @@
      },
      "score": 55.6,
      "excluded": [],
+     "levels": {
+      "entry": 3825.0,
+      "entry_low": 3635.0,
+      "entry_high": 4010.0,
+      "stop": 3080.0,
+      "target": 5305.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 4670 之下),暫不建議進場",
+      "risk_now": 0.311
+     },
      "rank": 27,
      "pick": false,
      "diagnosis": {
@@ -5418,6 +5769,8 @@
        "d": 67.9237,
        "macd_hist": 12.2795,
        "off_52w_high": 0.2431,
+       "high_52w": 765.0,
+       "atr": 40.5691,
        "vol_ratio": 1.266,
        "avg_turnover": 14044617173.75
       },
@@ -5507,6 +5860,17 @@
      },
      "score": 53.9,
      "excluded": [],
+     "levels": {
+      "entry": 547.0,
+      "entry_low": 526.0,
+      "entry_high": 568.0,
+      "stop": 465.5,
+      "target": 710.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 628 之下),暫不建議進場",
+      "risk_now": 0.196
+     },
      "rank": 28,
      "pick": false,
      "diagnosis": {
@@ -5624,6 +5988,8 @@
        "d": 46.7264,
        "macd_hist": -1.1642,
        "off_52w_high": 0.1518,
+       "high_52w": 607.1369,
+       "atr": 18.7436,
        "vol_ratio": 1.6183,
        "avg_turnover": 232720214.6
       },
@@ -5709,6 +6075,17 @@
      },
      "score": 53.1,
      "excluded": [],
+     "levels": {
+      "entry": 526.0,
+      "entry_low": 516.0,
+      "entry_high": 536.0,
+      "stop": 488.5,
+      "target": 602.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 528 之下),暫不建議進場",
+      "risk_now": 0.0515
+     },
      "rank": 29,
      "pick": false,
      "diagnosis": {
@@ -5826,6 +6203,8 @@
        "d": 16.3254,
        "macd_hist": -0.6539,
        "off_52w_high": 0.201,
+       "high_52w": 52.5,
+       "atr": 2.3283,
        "vol_ratio": 1.5642,
        "avg_turnover": 1028657265.2777
       },
@@ -5910,6 +6289,17 @@
      },
      "score": 52.3,
      "excluded": [],
+     "levels": {
+      "entry": 46.6,
+      "entry_low": 45.4,
+      "entry_high": 47.75,
+      "stop": 41.9,
+      "target": 55.9,
+      "resistance": 52.5,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 47.25 之下),暫不建議進場",
+      "risk_now": 0.0012
+     },
      "rank": 30,
      "pick": false,
      "diagnosis": {
@@ -6027,6 +6417,8 @@
        "d": 33.3068,
        "macd_hist": -0.2012,
        "off_52w_high": 0.2056,
+       "high_52w": 50.1,
+       "atr": 1.6584,
        "vol_ratio": 1.0901,
        "avg_turnover": 1914376016.5506
       },
@@ -6111,6 +6503,17 @@
      },
      "score": 51.4,
      "excluded": [],
+     "levels": {
+      "entry": 42.5,
+      "entry_low": 41.65,
+      "entry_high": 43.4,
+      "stop": 39.2,
+      "target": 49.2,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 45.45 之下),暫不建議進場",
+      "risk_now": 0.0151
+     },
      "rank": 31,
      "pick": false,
      "diagnosis": {
@@ -6228,6 +6631,8 @@
        "d": 56.0452,
        "macd_hist": 1.858,
        "off_52w_high": 0.4983,
+       "high_52w": 182.3787,
+       "atr": 6.309,
        "vol_ratio": 0.8348,
        "avg_turnover": 13139845475.6994
       },
@@ -6314,6 +6719,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 93.4,
+      "entry_low": 90.2,
+      "entry_high": 96.6,
+      "stop": 80.7,
+      "target": 119.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 122 之下),暫不建議進場",
+      "risk_now": 0.118
+     },
      "rank": 32,
      "pick": false,
      "diagnosis": {
@@ -6433,6 +6849,8 @@
        "d": 62.8869,
        "macd_hist": 30.4232,
        "off_52w_high": 0.4609,
+       "high_52w": 2875.0,
+       "atr": 123.2914,
        "vol_ratio": 1.2334,
        "avg_turnover": 6720894130.5
       },
@@ -6521,6 +6939,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 1555.0,
+      "entry_low": 1490.0,
+      "entry_high": 1620.0,
+      "stop": 1305.0,
+      "target": 2050.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 1885 之下),暫不建議進場",
+      "risk_now": 0.1581
+     },
      "rank": 33,
      "pick": false,
      "diagnosis": {
@@ -6640,6 +7069,8 @@
        "d": 39.9443,
        "macd_hist": -0.2305,
        "off_52w_high": 0.088,
+       "high_52w": 83.0,
+       "atr": 2.2868,
        "vol_ratio": 1.0181,
        "avg_turnover": 1319448294.1672
       },
@@ -6728,6 +7159,17 @@
      },
      "score": 48.4,
      "excluded": [],
+     "levels": {
+      "entry": 77.3,
+      "entry_low": 76.2,
+      "entry_high": 78.5,
+      "stop": 72.7,
+      "target": 86.5,
+      "resistance": 83.0,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 77 之下),暫不建議進場",
+      "risk_now": 0.0396
+     },
      "rank": 34,
      "pick": false,
      "diagnosis": {
@@ -6845,6 +7287,8 @@
        "d": 63.2983,
        "macd_hist": 1.5276,
        "off_52w_high": 0.2687,
+       "high_52w": 304.9196,
+       "atr": 9.9465,
        "vol_ratio": 0.9338,
        "avg_turnover": 10213551626.675
       },
@@ -6932,6 +7376,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 225.0,
+      "entry_low": 219.5,
+      "entry_high": 230.0,
+      "stop": 204.5,
+      "target": 265.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 240 之下),暫不建議進場",
+      "risk_now": 0.083
+     },
      "rank": 35,
      "pick": false,
      "diagnosis": {
@@ -7051,6 +7506,8 @@
        "d": 46.3929,
        "macd_hist": -0.9284,
        "off_52w_high": 0.2067,
+       "high_52w": 164.5,
+       "atr": 6.8375,
        "vol_ratio": 1.3313,
        "avg_turnover": 3828144442.7
       },
@@ -7131,6 +7588,17 @@
      },
      "score": 47.0,
      "excluded": [],
+     "levels": {
+      "entry": 144.5,
+      "entry_low": 141.0,
+      "entry_high": 148.5,
+      "stop": 131.0,
+      "target": 172.5,
+      "resistance": 164.5,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 151.5 之下),暫不建議進場",
+      "risk_now": null
+     },
      "rank": 36,
      "pick": false,
      "diagnosis": {
@@ -7232,6 +7700,8 @@
        "d": 74.5226,
        "macd_hist": 39.8943,
        "off_52w_high": 0.4416,
+       "high_52w": 2802.8997,
+       "atr": 136.9755,
        "vol_ratio": 1.3717,
        "avg_turnover": 8440283218.0546
       },
@@ -7320,6 +7790,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 1495.0,
+      "entry_low": 1425.0,
+      "entry_high": 1565.0,
+      "stop": 1215.0,
+      "target": 2045.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 1730 之下),暫不建議進場",
+      "risk_now": 0.2236
+     },
      "rank": 37,
      "pick": false,
      "diagnosis": {
@@ -7439,6 +7920,8 @@
        "d": 73.6326,
        "macd_hist": 38.482,
        "off_52w_high": 0.5334,
+       "high_52w": 2571.5532,
+       "atr": 95.9066,
        "vol_ratio": 1.3603,
        "avg_turnover": 21980200013.0
       },
@@ -7527,6 +8010,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 1130.0,
+      "entry_low": 1080.0,
+      "entry_high": 1180.0,
+      "stop": 938.0,
+      "target": 1515.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 1495 之下),暫不建議進場",
+      "risk_now": 0.2183
+     },
      "rank": 38,
      "pick": false,
      "diagnosis": {
@@ -7646,6 +8140,8 @@
        "d": 50.5373,
        "macd_hist": -0.473,
        "off_52w_high": 0.1814,
+       "high_52w": 118.0,
+       "atr": 4.9657,
        "vol_ratio": 2.3772,
        "avg_turnover": 4928416491.3279
       },
@@ -7730,6 +8226,17 @@
      },
      "score": 45.5,
      "excluded": [],
+     "levels": {
+      "entry": 105.5,
+      "entry_low": 102.5,
+      "entry_high": 108.0,
+      "stop": 95.3,
+      "target": 125.5,
+      "resistance": 118.0,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 110 之下),暫不建議進場",
+      "risk_now": 0.0135
+     },
      "rank": 39,
      "pick": false,
      "diagnosis": {
@@ -7847,6 +8354,8 @@
        "d": 35.9943,
        "macd_hist": -0.7963,
        "off_52w_high": 0.2109,
+       "high_52w": 80.6,
+       "atr": 3.3207,
        "vol_ratio": 1.6743,
        "avg_turnover": 4475367904.3808
       },
@@ -7930,6 +8439,17 @@
      },
      "score": 45.4,
      "excluded": [],
+     "levels": {
+      "entry": 70.8,
+      "entry_low": 69.1,
+      "entry_high": 72.5,
+      "stop": 64.1,
+      "target": 84.2,
+      "resistance": 80.6,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 70.9 之下),暫不建議進場",
+      "risk_now": null
+     },
      "rank": 40,
      "pick": false,
      "diagnosis": {
@@ -8039,6 +8559,8 @@
        "d": 61.6642,
        "macd_hist": 43.3624,
        "off_52w_high": 0.2974,
+       "high_52w": 5480.0,
+       "atr": 286.3919,
        "vol_ratio": 1.1711,
        "avg_turnover": 49325038772.0
       },
@@ -8126,6 +8648,17 @@
      },
      "score": 45.1,
      "excluded": [],
+     "levels": {
+      "entry": 3845.0,
+      "entry_low": 3695.0,
+      "entry_high": 3990.0,
+      "stop": 3265.0,
+      "target": 4990.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 4255 之下),暫不建議進場",
+      "risk_now": 0.1519
+     },
      "rank": 41,
      "pick": false,
      "diagnosis": {
@@ -8243,6 +8776,8 @@
        "d": 62.5993,
        "macd_hist": 98.6187,
        "off_52w_high": 0.4465,
+       "high_52w": 7995.0,
+       "atr": 404.7237,
        "vol_ratio": 0.8377,
        "avg_turnover": 9903684835.25
       },
@@ -8327,6 +8862,17 @@
      },
      "score": 44.0,
      "excluded": [],
+     "levels": {
+      "entry": 4505.0,
+      "entry_low": 4300.0,
+      "entry_high": 4710.0,
+      "stop": 3695.0,
+      "target": 6130.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 5630 之下),暫不建議進場",
+      "risk_now": 0.165
+     },
      "rank": 42,
      "pick": false,
      "diagnosis": {
@@ -8444,6 +8990,8 @@
        "d": 67.5234,
        "macd_hist": 2.3828,
        "off_52w_high": 0.3572,
+       "high_52w": 420.0662,
+       "atr": 12.1289,
        "vol_ratio": 0.7402,
        "avg_turnover": 4293672736.525
       },
@@ -8532,6 +9080,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 274.5,
+      "entry_low": 268.0,
+      "entry_high": 281.0,
+      "stop": 250.0,
+      "target": 323.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 309.5 之下),暫不建議進場",
+      "risk_now": 0.0741
+     },
      "rank": 43,
      "pick": false,
      "diagnosis": {
@@ -8651,6 +9210,8 @@
        "d": 56.8301,
        "macd_hist": 0.3366,
        "off_52w_high": 0.3132,
+       "high_52w": 89.4,
+       "atr": 3.7353,
        "vol_ratio": 0.4133,
        "avg_turnover": 1905607738.6155
       },
@@ -8738,6 +9299,17 @@
      "excluded": [
       "ROE < 5%"
      ],
+     "levels": {
+      "entry": 63.5,
+      "entry_low": 61.6,
+      "entry_high": 65.4,
+      "stop": 56.0,
+      "target": 78.5,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 68.2 之下),暫不建議進場",
+      "risk_now": 0.0879
+     },
      "rank": 44,
      "pick": false,
      "diagnosis": {
@@ -8857,6 +9429,8 @@
        "d": 39.9468,
        "macd_hist": -0.0732,
        "off_52w_high": 0.1424,
+       "high_52w": 28.8,
+       "atr": 0.8056,
        "vol_ratio": 0.4529,
        "avg_turnover": 712500422.7075
       },
@@ -8944,6 +9518,17 @@
      "excluded": [
       "ROE < 5%"
      ],
+     "levels": {
+      "entry": 25.75,
+      "entry_low": 25.35,
+      "entry_high": 26.2,
+      "stop": 24.1,
+      "target": 29.0,
+      "resistance": 28.8,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 25.95 之下),暫不建議進場",
+      "risk_now": 0.0243
+     },
      "rank": 45,
      "pick": false,
      "diagnosis": {
@@ -9063,6 +9648,8 @@
        "d": 41.3803,
        "macd_hist": -0.1293,
        "off_52w_high": 0.2533,
+       "high_52w": 44.8,
+       "atr": 1.6555,
        "vol_ratio": 1.3659,
        "avg_turnover": 2897545720.7218
       },
@@ -9143,6 +9730,17 @@
      },
      "score": 39.1,
      "excluded": [],
+     "levels": {
+      "entry": 36.45,
+      "entry_low": 35.55,
+      "entry_high": 37.3,
+      "stop": 33.1,
+      "target": 43.05,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 40.25 之下),暫不建議進場",
+      "risk_now": 0.0105
+     },
      "rank": 46,
      "pick": false,
      "diagnosis": {
@@ -9252,6 +9850,8 @@
        "d": 39.3838,
        "macd_hist": -0.0621,
        "off_52w_high": 0.2733,
+       "high_52w": 40.8,
+       "atr": 1.4151,
        "vol_ratio": 1.0794,
        "avg_turnover": 1526255305.5665
       },
@@ -9335,6 +9935,17 @@
      },
      "score": 38.5,
      "excluded": [],
+     "levels": {
+      "entry": 32.35,
+      "entry_low": 31.6,
+      "entry_high": 33.05,
+      "stop": 29.45,
+      "target": 38.0,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 36.05 之下),暫不建議進場",
+      "risk_now": 0.0067
+     },
      "rank": 47,
      "pick": false,
      "diagnosis": {
@@ -9420,6 +10031,8 @@
        "d": 68.7231,
        "macd_hist": 0.4608,
        "off_52w_high": 0.2614,
+       "high_52w": 114.0,
+       "atr": 4.0695,
        "vol_ratio": 0.5707,
        "avg_turnover": 885310291.6239
       },
@@ -9507,6 +10120,17 @@
      },
      "score": 37.7,
      "excluded": [],
+     "levels": {
+      "entry": 86.2,
+      "entry_low": 84.1,
+      "entry_high": 88.3,
+      "stop": 78.0,
+      "target": 102.5,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 92.6 之下),暫不建議進場",
+      "risk_now": 0.0736
+     },
      "rank": 48,
      "pick": false,
      "diagnosis": {
@@ -9624,6 +10248,8 @@
        "d": 35.3009,
        "macd_hist": -0.4331,
        "off_52w_high": 0.1648,
+       "high_52w": 240.6639,
+       "atr": 4.7422,
        "vol_ratio": 1.2561,
        "avg_turnover": 577647751.05
       },
@@ -9713,6 +10339,17 @@
       "負債比過高",
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 208.5,
+      "entry_low": 206.0,
+      "entry_high": 211.0,
+      "stop": 199.0,
+      "target": 227.5,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 215 之下),暫不建議進場",
+      "risk_now": 0.01
+     },
      "rank": 49,
      "pick": false,
      "diagnosis": {
@@ -9809,6 +10446,8 @@
        "d": 42.602,
        "macd_hist": 0.0337,
        "off_52w_high": 0.1881,
+       "high_52w": 21.4304,
+       "atr": 0.4616,
        "vol_ratio": 0.9064,
        "avg_turnover": 765515247.9445
       },
@@ -9899,6 +10538,17 @@
       "ROE < 5%",
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 17.8,
+      "entry_low": 17.55,
+      "entry_high": 18.1,
+      "stop": 16.85,
+      "target": 19.7,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 18.7 之下),暫不建議進場",
+      "risk_now": 0.0316
+     },
      "rank": 50,
      "pick": false,
      "diagnosis": {
@@ -10037,6 +10687,8 @@
        "d": 60.5101,
        "macd_hist": 0.6563,
        "off_52w_high": 0.093,
+       "high_52w": 282.9429,
+       "atr": 10.7202,
        "vol_ratio": 0.9156,
        "avg_turnover": 1073015132.8902
       },
@@ -10096,6 +10748,17 @@
      },
      "score": 84.1,
      "excluded": [],
+     "levels": {
+      "entry": 241.32,
+      "entry_low": 235.96,
+      "entry_high": 246.69,
+      "stop": 219.88,
+      "target": 284.21,
+      "resistance": 282.94,
+      "status": "wait",
+      "note": "現價高於進場區間 4.0%,等待拉回",
+      "risk_now": 0.1432
+     },
      "rank": 1,
      "pick": true,
      "diagnosis": {
@@ -10181,6 +10844,8 @@
        "d": 76.3692,
        "macd_hist": 0.4311,
        "off_52w_high": 0.0237,
+       "high_52w": 441.4129,
+       "atr": 8.6359,
        "vol_ratio": 1.0809,
        "avg_turnover": 2836346740.7553
       },
@@ -10237,6 +10902,17 @@
      },
      "score": 82.2,
      "excluded": [],
+     "levels": {
+      "entry": 421.43,
+      "entry_low": 417.11,
+      "entry_high": 425.76,
+      "stop": 404.16,
+      "target": 455.98,
+      "resistance": 441.41,
+      "status": "wait",
+      "note": "現價高於進場區間 1.2%,等待拉回",
+      "risk_now": 0.0622
+     },
      "rank": 2,
      "pick": true,
      "diagnosis": {
@@ -10322,6 +10998,8 @@
        "d": 75.1212,
        "macd_hist": 0.2924,
        "off_52w_high": 0.0204,
+       "high_52w": 681.99,
+       "atr": 13.7828,
        "vol_ratio": 0.9841,
        "avg_turnover": 1845743662.1356
       },
@@ -10378,6 +11056,17 @@
      },
      "score": 81.8,
      "excluded": [],
+     "levels": {
+      "entry": 654.34,
+      "entry_low": 647.45,
+      "entry_high": 661.24,
+      "stop": 626.77,
+      "target": 709.48,
+      "resistance": 681.99,
+      "status": "wait",
+      "note": "現價高於進場區間 1.0%,等待拉回",
+      "risk_now": 0.0618
+     },
      "rank": 3,
      "pick": true,
      "diagnosis": {
@@ -10463,6 +11152,8 @@
        "d": 77.1217,
        "macd_hist": 1.6486,
        "off_52w_high": 0.0065,
+       "high_52w": 488.53,
+       "atr": 12.5666,
        "vol_ratio": 1.0866,
        "avg_turnover": 1267057061.8114
       },
@@ -10524,6 +11215,17 @@
      "excluded": [
       "負債比過高"
      ],
+     "levels": {
+      "entry": 462.43,
+      "entry_low": 456.14,
+      "entry_high": 468.72,
+      "stop": 437.29,
+      "target": 512.7,
+      "resistance": 488.53,
+      "status": "wait",
+      "note": "現價高於進場區間 3.5%,等待拉回",
+      "risk_now": 0.099
+     },
      "rank": 4,
      "pick": false,
      "diagnosis": {
@@ -10611,6 +11313,8 @@
        "d": 54.3045,
        "macd_hist": 0.3815,
        "off_52w_high": 0.0948,
+       "high_52w": 234.5324,
+       "atr": 4.4704,
        "vol_ratio": 0.9551,
        "avg_turnover": 1740031058.5165
       },
@@ -10669,6 +11373,17 @@
      },
      "score": 75.5,
      "excluded": [],
+     "levels": {
+      "entry": 211.41,
+      "entry_low": 209.17,
+      "entry_high": 213.65,
+      "stop": 202.46,
+      "target": 229.3,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 213.37 之下),暫不建議進場",
+      "risk_now": 0.0464
+     },
      "rank": 5,
      "pick": true,
      "diagnosis": {
@@ -10745,6 +11460,8 @@
        "d": 55.8284,
        "macd_hist": -4.699,
        "off_52w_high": 0.0347,
+       "high_52w": 1475.25,
+       "atr": 41.9064,
        "vol_ratio": 1.3252,
        "avg_turnover": 4290033345.509
       },
@@ -10803,6 +11520,17 @@
      },
      "score": 75.0,
      "excluded": [],
+     "levels": {
+      "entry": 1398.98,
+      "entry_low": 1378.02,
+      "entry_high": 1419.94,
+      "stop": 1315.16,
+      "target": 1566.61,
+      "resistance": 1475.25,
+      "status": "wait",
+      "note": "現價高於進場區間 0.3%,等待拉回",
+      "risk_now": 0.0765
+     },
      "rank": 6,
      "pick": true,
      "diagnosis": {
@@ -10920,6 +11648,8 @@
        "d": 88.4913,
        "macd_hist": 0.6538,
        "off_52w_high": 0.0122,
+       "high_52w": 131.64,
+       "atr": 2.8882,
        "vol_ratio": 1.5102,
        "avg_turnover": 1472891220.5516
       },
@@ -10980,6 +11710,17 @@
      },
      "score": 74.3,
      "excluded": [],
+     "levels": {
+      "entry": 122.73,
+      "entry_low": 121.28,
+      "entry_high": 124.18,
+      "stop": 116.95,
+      "target": 134.29,
+      "resistance": 131.64,
+      "status": "wait",
+      "note": "現價高於進場區間 4.7%,等待拉回",
+      "risk_now": 0.1006
+     },
      "rank": 7,
      "pick": true,
      "diagnosis": {
@@ -11073,6 +11814,8 @@
        "d": 71.7646,
        "macd_hist": 5.402,
        "off_52w_high": 0.1976,
+       "high_52w": 779.82,
+       "atr": 24.4081,
        "vol_ratio": 0.6848,
        "avg_turnover": 9166563847.424
       },
@@ -11132,6 +11875,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 620.65,
+      "entry_low": 608.44,
+      "entry_high": 632.86,
+      "stop": 571.82,
+      "target": 718.28,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 668.08 之下),暫不建議進場",
+      "risk_now": 0.0861
+     },
      "rank": 8,
      "pick": false,
      "diagnosis": {
@@ -11235,6 +11989,8 @@
        "d": 65.6145,
        "macd_hist": -0.0753,
        "off_52w_high": 0.1467,
+       "high_52w": 330.7143,
+       "atr": 15.5553,
        "vol_ratio": 0.9508,
        "avg_turnover": 2371178900.4742
       },
@@ -11293,6 +12049,17 @@
      },
      "score": 73.9,
      "excluded": [],
+     "levels": {
+      "entry": 288.71,
+      "entry_low": 280.93,
+      "entry_high": 296.5,
+      "stop": 257.6,
+      "target": 350.94,
+      "resistance": 330.71,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 284.71 之下),暫不建議進場",
+      "risk_now": 0.0871
+     },
      "rank": 9,
      "pick": true,
      "diagnosis": {
@@ -11402,6 +12169,8 @@
        "d": 79.8949,
        "macd_hist": -0.097,
        "off_52w_high": 0.0132,
+       "high_52w": 178.24,
+       "atr": 2.8383,
        "vol_ratio": 1.0196,
        "avg_turnover": 1565292216.9734
       },
@@ -11461,6 +12230,17 @@
      },
      "score": 71.1,
      "excluded": [],
+     "levels": {
+      "entry": 170.93,
+      "entry_low": 169.51,
+      "entry_high": 172.36,
+      "stop": 165.25,
+      "target": 182.29,
+      "resistance": 178.24,
+      "status": "wait",
+      "note": "現價高於進場區間 2.0%,等待拉回",
+      "risk_now": 0.0604
+     },
      "rank": 10,
      "pick": true,
      "diagnosis": {
@@ -11578,6 +12358,8 @@
        "d": 31.9321,
        "macd_hist": -0.4706,
        "off_52w_high": 0.0428,
+       "high_52w": 100.0045,
+       "atr": 1.7147,
        "vol_ratio": 1.2467,
        "avg_turnover": 1934028909.6511
       },
@@ -11636,6 +12418,17 @@
      },
      "score": 70.2,
      "excluded": [],
+     "levels": {
+      "entry": 96.36,
+      "entry_low": 95.5,
+      "entry_high": 97.23,
+      "stop": 92.93,
+      "target": 103.23,
+      "resistance": 100.0,
+      "status": "buy",
+      "note": "現價位於進場區間,可分批進場",
+      "risk_now": 0.0291
+     },
      "rank": 11,
      "pick": true,
      "diagnosis": {
@@ -11737,6 +12530,8 @@
        "d": 78.1612,
        "macd_hist": 3.6782,
        "off_52w_high": 0.1745,
+       "high_52w": 327.8254,
+       "atr": 8.4089,
        "vol_ratio": 1.4155,
        "avg_turnover": 1238237070.4202
       },
@@ -11795,6 +12590,17 @@
      },
      "score": 69.6,
      "excluded": [],
+     "levels": {
+      "entry": 243.63,
+      "entry_low": 239.42,
+      "entry_high": 247.84,
+      "stop": 226.81,
+      "target": 277.27,
+      "resistance": null,
+      "status": "wait",
+      "note": "現價高於進場區間 9.2%,等待拉回",
+      "risk_now": 0.1619
+     },
      "rank": 12,
      "pick": true,
      "diagnosis": {
@@ -11896,6 +12702,8 @@
        "d": 74.3259,
        "macd_hist": 2.0046,
        "off_52w_high": 0.154,
+       "high_52w": 129.3825,
+       "atr": 3.9832,
        "vol_ratio": 1.38,
        "avg_turnover": 2282272606.67
       },
@@ -11951,6 +12759,17 @@
      },
      "score": 68.3,
      "excluded": [],
+     "levels": {
+      "entry": 98.15,
+      "entry_low": 96.15,
+      "entry_high": 100.15,
+      "stop": 90.18,
+      "target": 114.09,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 105.34 之下),暫不建議進場",
+      "risk_now": 0.1761
+     },
      "rank": 13,
      "pick": false,
      "diagnosis": {
@@ -12052,6 +12871,8 @@
        "d": 41.2724,
        "macd_hist": 0.2745,
        "off_52w_high": 0.1336,
+       "high_52w": 187.3177,
+       "atr": 3.6059,
        "vol_ratio": 1.0533,
        "avg_turnover": 2319007495.1979
       },
@@ -12110,6 +12931,17 @@
      },
      "score": 68.2,
      "excluded": [],
+     "levels": {
+      "entry": 162.66,
+      "entry_low": 160.85,
+      "entry_high": 164.47,
+      "stop": 155.44,
+      "target": 177.09,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 167.13 之下),暫不建議進場",
+      "risk_now": 0.0423
+     },
      "rank": 14,
      "pick": false,
      "diagnosis": {
@@ -12180,12 +13012,14 @@
        "ma20": 695.058,
        "ma60": 679.2271,
        "ma120": 620.0553,
-       "ma240": 568.1133,
+       "ma240": 568.1132,
        "rsi": 55.6744,
        "k": 66.5797,
        "d": 53.4472,
        "macd_hist": 0.1959,
        "off_52w_high": 0.0297,
+       "high_52w": 727.56,
+       "atr": 19.2102,
        "vol_ratio": 0.9275,
        "avg_turnover": 1300802070.5597
       },
@@ -12247,6 +13081,17 @@
      },
      "score": 67.9,
      "excluded": [],
+     "levels": {
+      "entry": 695.06,
+      "entry_low": 685.45,
+      "entry_high": 704.67,
+      "stop": 656.63,
+      "target": 771.9,
+      "resistance": 727.56,
+      "status": "wait",
+      "note": "現價高於進場區間 0.2%,等待拉回",
+      "risk_now": 0.0698
+     },
      "rank": 15,
      "pick": false,
      "diagnosis": {
@@ -12356,6 +13201,8 @@
        "d": 36.6734,
        "macd_hist": -1.1618,
        "off_52w_high": 0.0443,
+       "high_52w": 302.98,
+       "atr": 6.7793,
        "vol_ratio": 1.2668,
        "avg_turnover": 1597219513.4802
       },
@@ -12413,6 +13260,17 @@
      },
      "score": 67.6,
      "excluded": [],
+     "levels": {
+      "entry": 290.92,
+      "entry_low": 287.53,
+      "entry_high": 294.32,
+      "stop": 277.36,
+      "target": 318.04,
+      "resistance": 302.98,
+      "status": "buy",
+      "note": "現價位於進場區間,可分批進場",
+      "risk_now": 0.0421
+     },
      "rank": 16,
      "pick": false,
      "diagnosis": {
@@ -12522,6 +13380,8 @@
        "d": 49.079,
        "macd_hist": -2.2224,
        "off_52w_high": 0.0251,
+       "high_52w": 596.92,
+       "atr": 8.8637,
        "vol_ratio": 0.9625,
        "avg_turnover": 2821392944.2004
       },
@@ -12578,6 +13438,17 @@
      },
      "score": 63.8,
      "excluded": [],
+     "levels": {
+      "entry": 579.33,
+      "entry_low": 574.9,
+      "entry_high": 583.77,
+      "stop": 561.6,
+      "target": 614.79,
+      "resistance": 596.92,
+      "status": "buy",
+      "note": "現價位於進場區間,可分批進場",
+      "risk_now": 0.035
+     },
      "rank": 17,
      "pick": false,
      "diagnosis": {
@@ -12687,6 +13558,8 @@
        "d": 73.5552,
        "macd_hist": 0.1712,
        "off_52w_high": 0.029,
+       "high_52w": 544.7295,
+       "atr": 9.2502,
        "vol_ratio": 1.1219,
        "avg_turnover": 1116610936.712
       },
@@ -12746,6 +13619,17 @@
      },
      "score": 62.4,
      "excluded": [],
+     "levels": {
+      "entry": 519.65,
+      "entry_low": 515.02,
+      "entry_high": 524.28,
+      "stop": 501.14,
+      "target": 556.65,
+      "resistance": 544.73,
+      "status": "wait",
+      "note": "現價高於進場區間 0.9%,等待拉回",
+      "risk_now": 0.0525
+     },
      "rank": 18,
      "pick": false,
      "diagnosis": {
@@ -12855,6 +13739,8 @@
        "d": 66.4943,
        "macd_hist": -0.2653,
        "off_52w_high": 0.1449,
+       "high_52w": 332.8562,
+       "atr": 5.8625,
        "vol_ratio": 0.8084,
        "avg_turnover": 1343106599.5613
       },
@@ -12913,6 +13799,17 @@
      },
      "score": 62.0,
      "excluded": [],
+     "levels": {
+      "entry": 275.88,
+      "entry_low": 272.94,
+      "entry_high": 278.82,
+      "stop": 264.15,
+      "target": 299.33,
+      "resistance": null,
+      "status": "wait",
+      "note": "現價高於進場區間 2.1%,等待拉回",
+      "risk_now": 0.072
+     },
      "rank": 19,
      "pick": false,
      "diagnosis": {
@@ -13014,6 +13911,8 @@
        "d": 71.8058,
        "macd_hist": -1.9886,
        "off_52w_high": 0.012,
+       "high_52w": 1118.45,
+       "atr": 18.4749,
        "vol_ratio": 1.1444,
        "avg_turnover": 2748130137.7875
       },
@@ -13074,6 +13973,17 @@
      },
      "score": 61.0,
      "excluded": [],
+     "levels": {
+      "entry": 1072.62,
+      "entry_low": 1063.38,
+      "entry_high": 1081.86,
+      "stop": 1035.66,
+      "target": 1146.52,
+      "resistance": 1118.45,
+      "status": "wait",
+      "note": "現價高於進場區間 2.1%,等待拉回",
+      "risk_now": 0.0628
+     },
      "rank": 20,
      "pick": false,
      "diagnosis": {
@@ -13191,6 +14101,8 @@
        "d": 52.9057,
        "macd_hist": -1.0913,
        "off_52w_high": 0.0415,
+       "high_52w": 360.83,
+       "atr": 7.5177,
        "vol_ratio": 0.9257,
        "avg_turnover": 14890692210.4793
       },
@@ -13248,6 +14160,17 @@
      },
      "score": 59.9,
      "excluded": [],
+     "levels": {
+      "entry": 351.12,
+      "entry_low": 347.35,
+      "entry_high": 354.88,
+      "stop": 336.08,
+      "target": 381.19,
+      "resistance": 360.83,
+      "status": "below",
+      "note": "跌破月線但仍在季線之上,等站回月線再考慮",
+      "risk_now": 0.0283
+     },
      "rank": 21,
      "pick": false,
      "diagnosis": {
@@ -13365,6 +14288,8 @@
        "d": 15.0393,
        "macd_hist": -4.8897,
        "off_52w_high": 0.1937,
+       "high_52w": 558.072,
+       "atr": 15.6458,
        "vol_ratio": 1.1713,
        "avg_turnover": 13707696318.1833
       },
@@ -13422,6 +14347,17 @@
      },
      "score": 59.3,
      "excluded": [],
+     "levels": {
+      "entry": 500.55,
+      "entry_low": 492.72,
+      "entry_high": 508.37,
+      "stop": 469.25,
+      "target": 563.14,
+      "resistance": 558.07,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 512.77 之下),暫不建議進場",
+      "risk_now": null
+     },
      "rank": 22,
      "pick": false,
      "diagnosis": {
@@ -13539,6 +14475,8 @@
        "d": 18.7975,
        "macd_hist": -3.1328,
        "off_52w_high": 0.5882,
+       "high_52w": 671.7303,
+       "atr": 13.6579,
        "vol_ratio": 1.1656,
        "avg_turnover": 1041832559.3504
       },
@@ -13598,6 +14536,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 303.66,
+      "entry_low": 296.83,
+      "entry_high": 310.49,
+      "stop": 276.34,
+      "target": 358.3,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 310.14 之下),暫不建議進場",
+      "risk_now": 0.0011
+     },
      "rank": 23,
      "pick": false,
      "diagnosis": {
@@ -13717,6 +14666,8 @@
        "d": 74.2132,
        "macd_hist": -0.2797,
        "off_52w_high": 0.0772,
+       "high_52w": 386.6359,
+       "atr": 8.6198,
        "vol_ratio": 0.9006,
        "avg_turnover": 1758009429.2612
       },
@@ -13776,6 +14727,17 @@
      "excluded": [
       "負債比過高"
      ],
+     "levels": {
+      "entry": 347.83,
+      "entry_low": 343.52,
+      "entry_high": 352.15,
+      "stop": 330.59,
+      "target": 382.32,
+      "resistance": null,
+      "status": "wait",
+      "note": "現價高於進場區間 1.3%,等待拉回",
+      "risk_now": 0.0734
+     },
      "rank": 24,
      "pick": false,
      "diagnosis": {
@@ -13895,6 +14857,8 @@
        "d": 49.9513,
        "macd_hist": 0.7662,
        "off_52w_high": 0.2821,
+       "high_52w": 1141.6029,
+       "atr": 28.0462,
        "vol_ratio": 0.9794,
        "avg_turnover": 2089733412.0676
       },
@@ -13951,6 +14915,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 853.28,
+      "entry_low": 839.25,
+      "entry_high": 867.3,
+      "stop": 797.18,
+      "target": 965.47,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 889.69 之下),暫不建議進場",
+      "risk_now": 0.0272
+     },
      "rank": 25,
      "pick": false,
      "diagnosis": {
@@ -14062,6 +15037,8 @@
        "d": 55.3095,
        "macd_hist": -0.114,
        "off_52w_high": 0.1138,
+       "high_52w": 287.2,
+       "atr": 9.6517,
        "vol_ratio": 1.072,
        "avg_turnover": 11651282902.7321
       },
@@ -14119,6 +15096,17 @@
      },
      "score": 57.6,
      "excluded": [],
+     "levels": {
+      "entry": 259.41,
+      "entry_low": 254.58,
+      "entry_high": 264.24,
+      "stop": 240.1,
+      "target": 298.02,
+      "resistance": 287.2,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 255.19 之下),暫不建議進場",
+      "risk_now": 0.0567
+     },
      "rank": 26,
      "pick": false,
      "diagnosis": {
@@ -14236,6 +15224,8 @@
        "d": 52.3541,
        "macd_hist": 2.9908,
        "off_52w_high": 0.5641,
+       "high_52w": 737.7683,
+       "atr": 24.8695,
        "vol_ratio": 1.0021,
        "avg_turnover": 2942696764.2101
       },
@@ -14296,6 +15286,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 344.43,
+      "entry_low": 331.99,
+      "entry_high": 356.87,
+      "stop": 294.69,
+      "target": 443.92,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 411.41 之下),暫不建議進場",
+      "risk_now": 0.0837
+     },
      "rank": 27,
      "pick": false,
      "diagnosis": {
@@ -14415,6 +15416,8 @@
        "d": 57.0646,
        "macd_hist": 0.3661,
        "off_52w_high": 0.3676,
+       "high_52w": 256.1395,
+       "atr": 8.8849,
        "vol_ratio": 0.9267,
        "avg_turnover": 2219531852.9082
       },
@@ -14474,6 +15477,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 167.2,
+      "entry_low": 162.76,
+      "entry_high": 171.65,
+      "stop": 149.43,
+      "target": 202.75,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 175.14 之下),暫不建議進場",
+      "risk_now": 0.0774
+     },
      "rank": 28,
      "pick": false,
      "diagnosis": {
@@ -14593,6 +15607,8 @@
        "d": 52.0968,
        "macd_hist": -1.4686,
        "off_52w_high": 0.3018,
+       "high_52w": 603.88,
+       "atr": 13.9938,
        "vol_ratio": 0.9249,
        "avg_turnover": 898798428.8588
       },
@@ -14653,6 +15669,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 430.32,
+      "entry_low": 423.32,
+      "entry_high": 437.32,
+      "stop": 402.33,
+      "target": 486.3,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 422.65 之下),暫不建議進場",
+      "risk_now": 0.0458
+     },
      "rank": 29,
      "pick": false,
      "diagnosis": {
@@ -14766,12 +15793,14 @@
        "ma20": 156.8635,
        "ma60": 198.675,
        "ma120": 204.2398,
-       "ma240": 198.581,
+       "ma240": 198.5811,
        "rsi": 34.6243,
        "k": 40.408,
        "d": 48.8883,
        "macd_hist": 1.1452,
        "off_52w_high": 0.4287,
+       "high_52w": 242.9816,
+       "atr": 11.5242,
        "vol_ratio": 1.3228,
        "avg_turnover": 59748873980.9392
       },
@@ -14832,6 +15861,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 156.86,
+      "entry_low": 151.1,
+      "entry_high": 162.63,
+      "stop": 133.81,
+      "target": 202.97,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 198.68 之下),暫不建議進場",
+      "risk_now": 0.036
+     },
      "rank": 30,
      "pick": false,
      "diagnosis": {
@@ -14951,6 +15991,8 @@
        "d": 56.8571,
        "macd_hist": 1.3849,
        "off_52w_high": 0.357,
+       "high_52w": 493.3195,
+       "atr": 18.8857,
        "vol_ratio": 0.9531,
        "avg_turnover": 10150328808.6142
       },
@@ -15011,6 +16053,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 328.87,
+      "entry_low": 319.43,
+      "entry_high": 338.32,
+      "stop": 291.1,
+      "target": 404.42,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 339.82 之下),暫不建議進場",
+      "risk_now": 0.0822
+     },
      "rank": 31,
      "pick": false,
      "diagnosis": {
@@ -15130,6 +16183,8 @@
        "d": 43.4445,
        "macd_hist": -0.6896,
        "off_52w_high": 0.1608,
+       "high_52w": 164.6488,
+       "atr": 2.9766,
        "vol_ratio": 0.8099,
        "avg_turnover": 1237355647.4866
       },
@@ -15187,6 +16242,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 140.68,
+      "entry_low": 139.19,
+      "entry_high": 142.17,
+      "stop": 134.72,
+      "target": 152.59,
+      "resistance": null,
+      "status": "below",
+      "note": "跌破月線但仍在季線之上,等站回月線再考慮",
+      "risk_now": 0.025
+     },
      "rank": 32,
      "pick": false,
      "diagnosis": {
@@ -15306,6 +16372,8 @@
        "d": 74.9612,
        "macd_hist": 1.3184,
        "off_52w_high": 0.1325,
+       "high_52w": 388.2496,
+       "atr": 9.4013,
        "vol_ratio": 0.8218,
        "avg_turnover": 1304864370.5304
       },
@@ -15363,6 +16431,17 @@
      },
      "score": 55.4,
      "excluded": [],
+     "levels": {
+      "entry": 328.69,
+      "entry_low": 323.98,
+      "entry_high": 333.39,
+      "stop": 309.88,
+      "target": 366.3,
+      "resistance": null,
+      "status": "wait",
+      "note": "現價高於進場區間 1.0%,等待拉回",
+      "risk_now": 0.08
+     },
      "rank": 33,
      "pick": false,
      "diagnosis": {
@@ -15480,6 +16559,8 @@
        "d": 62.1317,
        "macd_hist": 3.1186,
        "off_52w_high": 0.3007,
+       "high_52w": 408.1038,
+       "atr": 11.1735,
        "vol_ratio": 1.2058,
        "avg_turnover": 10581361294.6007
       },
@@ -15539,6 +16620,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 285.28,
+      "entry_low": 279.69,
+      "entry_high": 290.87,
+      "stop": 262.93,
+      "target": 329.98,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 317.11 之下),暫不建議進場",
+      "risk_now": 0.0787
+     },
      "rank": 34,
      "pick": false,
      "diagnosis": {
@@ -15658,6 +16750,8 @@
        "d": 30.3666,
        "macd_hist": -1.3926,
        "off_52w_high": 0.071,
+       "high_52w": 288.8098,
+       "atr": 6.368,
        "vol_ratio": 1.1808,
        "avg_turnover": 2257779309.1882
       },
@@ -15713,6 +16807,17 @@
      },
      "score": 54.0,
      "excluded": [],
+     "levels": {
+      "entry": 273.84,
+      "entry_low": 270.65,
+      "entry_high": 277.03,
+      "stop": 261.1,
+      "target": 299.31,
+      "resistance": 288.81,
+      "status": "below",
+      "note": "跌破月線但仍在季線之上,等站回月線再考慮",
+      "risk_now": 0.0268
+     },
      "rank": 35,
      "pick": false,
      "diagnosis": {
@@ -15830,6 +16935,8 @@
        "d": 69.7477,
        "macd_hist": 11.6445,
        "off_52w_high": 0.4514,
+       "high_52w": 1068.9301,
+       "atr": 25.7021,
        "vol_ratio": 1.139,
        "avg_turnover": 2033924904.202
       },
@@ -15889,6 +16996,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 571.06,
+      "entry_low": 558.2,
+      "entry_high": 583.91,
+      "stop": 519.65,
+      "target": 673.87,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 693.26 之下),暫不建議進場",
+      "risk_now": 0.1139
+     },
      "rank": 36,
      "pick": false,
      "diagnosis": {
@@ -16008,6 +17126,8 @@
        "d": 63.4374,
        "macd_hist": 0.5038,
        "off_52w_high": 0.0733,
+       "high_52w": 155.9992,
+       "atr": 4.3262,
        "vol_ratio": 1.3745,
        "avg_turnover": 1474085419.9346
       },
@@ -16066,6 +17186,17 @@
      },
      "score": 52.2,
      "excluded": [],
+     "levels": {
+      "entry": 142.48,
+      "entry_low": 140.31,
+      "entry_high": 144.64,
+      "stop": 133.82,
+      "target": 159.79,
+      "resistance": 156.0,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 144.63 之下),暫不建議進場",
+      "risk_now": 0.0743
+     },
      "rank": 37,
      "pick": false,
      "diagnosis": {
@@ -16167,6 +17298,8 @@
        "d": 47.6705,
        "macd_hist": 2.3545,
        "off_52w_high": 0.3149,
+       "high_52w": 658.52,
+       "atr": 41.0827,
        "vol_ratio": 0.9467,
        "avg_turnover": 20758056283.4506
       },
@@ -16225,6 +17358,17 @@
      },
      "score": 52.0,
      "excluded": [],
+     "levels": {
+      "entry": 479.23,
+      "entry_low": 458.68,
+      "entry_high": 499.78,
+      "stop": 397.06,
+      "target": 643.57,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 535.99 之下),暫不建議進場",
+      "risk_now": 0.1199
+     },
      "rank": 38,
      "pick": false,
      "diagnosis": {
@@ -16342,6 +17486,8 @@
        "d": 44.6185,
        "macd_hist": -0.3996,
        "off_52w_high": 0.327,
+       "high_52w": 267.7989,
+       "atr": 9.3548,
        "vol_ratio": 1.5594,
        "avg_turnover": 1715050746.181
       },
@@ -16402,6 +17548,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 198.84,
+      "entry_low": 194.16,
+      "entry_high": 203.52,
+      "stop": 180.13,
+      "target": 236.27,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 224.13 之下),暫不建議進場",
+      "risk_now": 0.0006
+     },
      "rank": 39,
      "pick": false,
      "diagnosis": {
@@ -16521,6 +17678,8 @@
        "d": 46.6873,
        "macd_hist": -0.2931,
        "off_52w_high": 0.1284,
+       "high_52w": 364.6806,
+       "atr": 7.3267,
        "vol_ratio": 0.8708,
        "avg_turnover": 2193339374.2609
       },
@@ -16576,6 +17735,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 327.89,
+      "entry_low": 324.22,
+      "entry_high": 331.56,
+      "stop": 313.23,
+      "target": 357.2,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 334.64 之下),暫不建議進場",
+      "risk_now": 0.0145
+     },
      "rank": 40,
      "pick": false,
      "diagnosis": {
@@ -16687,6 +17857,8 @@
        "d": 54.3873,
        "macd_hist": 0.2293,
        "off_52w_high": 0.4678,
+       "high_52w": 108.95,
+       "atr": 1.9253,
        "vol_ratio": 0.9256,
        "avg_turnover": 2237980102.664
       },
@@ -16746,6 +17918,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 60.67,
+      "entry_low": 59.7,
+      "entry_high": 61.63,
+      "stop": 56.81,
+      "target": 68.37,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 66.42 之下),暫不建議進場",
+      "risk_now": 0.0202
+     },
      "rank": 41,
      "pick": false,
      "diagnosis": {
@@ -16865,6 +18048,8 @@
        "d": 34.8052,
        "macd_hist": -0.4217,
        "off_52w_high": 0.6075,
+       "high_52w": 248.4635,
+       "atr": 7.6097,
        "vol_ratio": 0.9598,
        "avg_turnover": 3389685795.7341
       },
@@ -16925,6 +18110,17 @@
       "負債比過高",
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 113.04,
+      "entry_low": 109.23,
+      "entry_high": 116.85,
+      "stop": 97.81,
+      "target": 143.48,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 128.55 之下),暫不建議進場",
+      "risk_now": null
+     },
      "rank": 42,
      "pick": false,
      "diagnosis": {
@@ -17045,6 +18241,8 @@
        "d": 57.4381,
        "macd_hist": 0.6773,
        "off_52w_high": 0.2106,
+       "high_52w": 458.7949,
+       "atr": 13.025,
        "vol_ratio": 1.0929,
        "avg_turnover": 2786247056.6617
       },
@@ -17103,6 +18301,17 @@
      },
      "score": 45.1,
      "excluded": [],
+     "levels": {
+      "entry": 370.0,
+      "entry_low": 363.48,
+      "entry_high": 376.52,
+      "stop": 343.95,
+      "target": 422.11,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 382.96 之下),暫不建議進場",
+      "risk_now": 0.0503
+     },
      "rank": 43,
      "pick": false,
      "diagnosis": {
@@ -17220,6 +18429,8 @@
        "d": 29.7923,
        "macd_hist": -0.9074,
        "off_52w_high": 0.3973,
+       "high_52w": 362.71,
+       "atr": 8.2648,
        "vol_ratio": 0.9657,
        "avg_turnover": 871957834.9972
       },
@@ -17279,6 +18490,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 230.61,
+      "entry_low": 226.47,
+      "entry_high": 234.74,
+      "stop": 214.07,
+      "target": 263.67,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 241.19 之下),暫不建議進場",
+      "risk_now": 0.0207
+     },
      "rank": 44,
      "pick": false,
      "diagnosis": {
@@ -17398,6 +18620,8 @@
        "d": 51.0629,
        "macd_hist": -0.858,
        "off_52w_high": 0.0599,
+       "high_52w": 134.8372,
+       "atr": 2.7921,
        "vol_ratio": 1.218,
        "avg_turnover": 3095898019.1378
       },
@@ -17455,6 +18679,17 @@
      },
      "score": 43.9,
      "excluded": [],
+     "levels": {
+      "entry": 127.89,
+      "entry_low": 126.49,
+      "entry_high": 129.29,
+      "stop": 122.3,
+      "target": 139.06,
+      "resistance": 134.84,
+      "status": "buy",
+      "note": "現價位於進場區間,可分批進場",
+      "risk_now": 0.0352
+     },
      "rank": 45,
      "pick": false,
      "diagnosis": {
@@ -17572,6 +18807,8 @@
        "d": 41.4429,
        "macd_hist": -0.4569,
        "off_52w_high": 0.1793,
+       "high_52w": 126.496,
+       "atr": 2.996,
        "vol_ratio": 0.8543,
        "avg_turnover": 799674169.6333
       },
@@ -17629,6 +18866,17 @@
      },
      "score": 42.6,
      "excluded": [],
+     "levels": {
+      "entry": 106.37,
+      "entry_low": 104.86,
+      "entry_high": 107.87,
+      "stop": 100.37,
+      "target": 118.36,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 103.83 之下),暫不建議進場",
+      "risk_now": 0.0331
+     },
      "rank": 46,
      "pick": false,
      "diagnosis": {
@@ -17722,6 +18970,8 @@
        "d": 82.6544,
        "macd_hist": 4.0784,
        "off_52w_high": 0.1768,
+       "high_52w": 498.83,
+       "atr": 17.9699,
        "vol_ratio": 0.9158,
        "avg_turnover": 12457897628.168
       },
@@ -17782,6 +19032,17 @@
      "excluded": [
       "ROE < 5%"
      ],
+     "levels": {
+      "entry": 390.34,
+      "entry_low": 381.35,
+      "entry_high": 399.33,
+      "stop": 354.4,
+      "target": 462.23,
+      "resistance": null,
+      "status": "wait",
+      "note": "現價高於進場區間 2.8%,等待拉回",
+      "risk_now": 0.137
+     },
      "rank": 47,
      "pick": false,
      "diagnosis": {
@@ -17901,6 +19162,8 @@
        "d": 42.4424,
        "macd_hist": 0.0025,
        "off_52w_high": 0.274,
+       "high_52w": 64.4616,
+       "atr": 1.1249,
        "vol_ratio": 1.0446,
        "avg_turnover": 1635559608.7791
       },
@@ -17956,6 +19219,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 48.75,
+      "entry_low": 48.18,
+      "entry_high": 49.32,
+      "stop": 46.5,
+      "target": 53.26,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 51.85 之下),暫不建議進場",
+      "risk_now": 0.0064
+     },
      "rank": 48,
      "pick": false,
      "diagnosis": {
@@ -18051,6 +19325,8 @@
        "d": 30.9542,
        "macd_hist": 0.7644,
        "off_52w_high": 0.5174,
+       "high_52w": 175.0,
+       "atr": 5.1011,
        "vol_ratio": 1.2725,
        "avg_turnover": 1533433752.8128
       },
@@ -18110,6 +19386,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 94.06,
+      "entry_low": 91.51,
+      "entry_high": 96.62,
+      "stop": 83.86,
+      "target": 114.47,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 122.31 之下),暫不建議進場",
+      "risk_now": 0.0071
+     },
      "rank": 49,
      "pick": false,
      "diagnosis": {
@@ -18221,6 +19508,8 @@
        "d": 35.9912,
        "macd_hist": -0.1305,
        "off_52w_high": 0.3042,
+       "high_52w": 92.78,
+       "atr": 2.1941,
        "vol_ratio": 1.0374,
        "avg_turnover": 1187768052.782
       },
@@ -18280,6 +19569,17 @@
      "excluded": [
       "股價在 MA240 之下"
      ],
+     "levels": {
+      "entry": 67.28,
+      "entry_low": 66.17,
+      "entry_high": 68.38,
+      "stop": 62.88,
+      "target": 76.06,
+      "resistance": null,
+      "status": "weak",
+      "note": "趨勢偏弱(股價或月線在季線 68.49 之下),暫不建議進場",
+      "risk_now": 0.026
+     },
      "rank": 50,
      "pick": false,
      "diagnosis": {
