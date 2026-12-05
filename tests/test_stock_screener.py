@@ -447,3 +447,38 @@ def test_levels_rules_and_ticks():
     assert levels({**base, "ma20": 89.0, "price": 95.0}, "us")["status"] == "weak"
     assert levels({"price": 1.0}, "tw") is None
     assert "季線 90 之下" in levels({**base, "price": 88.0}, "tw")["note"]
+
+
+def test_levels_backtest_rules():
+    import pandas as pd
+
+    from stock_screener.backtest import Snapshot
+    from stock_screener.levels_backtest import simulate_levels
+
+    idx = pd.bdate_range("2025-01-01", periods=140)
+    d0, d1 = idx[99], idx[139]                         # 前 100 天讓季線有值
+    def frame(closes, lows=None, highs=None):
+        c = pd.Series(closes, index=idx, dtype=float)
+        return pd.DataFrame({"Open": c, "High": highs if highs is not None else c, "Low": lows if lows is not None else c,
+                             "Close": c, "Volume": 1e6})
+    base = [100.0] * 100
+    # A:等待拉回 → 第 3 天盤中低點碰到 105 成交,之後漲到目標 120 賣一半,再跌回成本以下出清
+    a = base + [110, 108, 107, 106, 110, 115, 121, 118, 112, 104] + [104] * 30
+    a_low = pd.Series(a, index=idx); a_low.iloc[102] = 104.5
+    a_high = pd.Series(a, index=idx); a_high.iloc[106] = 121
+    # B:可分批進場,之後收盤跌破停損 90
+    b = [85.0] * 99 + [100, 98, 95, 89] + [89] * 37      # 月底 100 買進;季線約 85,收盤 89 先跌破停損 90
+    lv = lambda st, lo, hi, stop, tgt: {"status": st, "entry_low": lo, "entry_high": hi, "stop": stop, "target": tgt}
+    rows = [{"symbol": "A", "technical": 80, "fundamental": 80, "chip": 80, "excluded": [], "levels": lv("wait", 100, 105, 95, 120)},
+            {"symbol": "B", "technical": 70, "fundamental": 70, "chip": 70, "excluded": [], "levels": lv("buy", 98, 102, 90, 120)}]
+    prices = {"A": frame(a, a_low, a_high), "B": frame(b)}
+    snaps = [Snapshot(str(d0.date()), rows), Snapshot(str(d1.date()), rows)]
+    w = {"technical": 1, "fundamental": 1, "chip": 1}
+    full = simulate_levels(snaps, prices, [d0, d1], w, 60, 10, "levels", True)
+    assert full["trades"] == 2 and full["fill_rate"] == 1.0
+    assert full["reasons"] == {"回到成本": 1, "停損": 1}
+    # A 成交 105 → 一半在 121 賣出(開盤 121 已高於目標 120,以開盤價成交)、一半 104(跌破成本);B 100 → 89
+    assert abs((1 + full["returns"][0]) - (0.5 * (1 - 0.001425) * (0.5 * 121 + 0.5 * 104) / 105 * (1 - 0.004425)
+                                           + 0.5 * (1 - 0.001425) * 89 / 100 * (1 - 0.004425))) < 1e-9
+    hold = simulate_levels(snaps, prices, [d0, d1], w, 60, 10, "none", False)
+    assert abs(hold["returns"][0] - (0.5 * (1 - 0.001425) * (104 / 100 + 89 / 100) - 1)) < 1e-9
