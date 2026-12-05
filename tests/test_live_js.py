@@ -77,6 +77,12 @@ def test_js_matches_python(seed):
     for k, v in py_c["metrics"].items():
         assert close_enough(js["chip"]["metrics"].get(k), v), k
     assert js["fund"]["score"] == py_f["score"] and js["fund"]["parts"] == py_f["parts"]
+    from stock_screener.levels import levels
+    for mkt in ("tw", "us"):
+        py_l = levels(py_t["metrics"], mkt)
+        assert py_l is not None and py_l["stop"] < py_l["entry_low"] <= py_l["entry"] <= py_l["entry_high"] < py_l["target"]
+        for k, v in py_l.items():
+            assert (close_enough(js["levels"][mkt][k], v) if isinstance(v, float) else js["levels"][mkt][k] == v), (mkt, k)
 
 
 def test_tw_statements_ttm():

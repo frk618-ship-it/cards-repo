@@ -445,6 +445,9 @@ def _print_diagnosis(res, row: dict | None) -> None:
     sig = row["technical"].get("signals", []) + (row.get("chip") or {}).get("signals", [])
     if sig:
         print("  訊號:" + "、".join(sig))
+    lv = row.get("levels")
+    if lv:
+        print(f"  點位:進場 {lv['entry_low']:g}–{lv['entry_high']:g}、停損 {lv['stop']:g}、目標 {lv['target']:g}({lv['note']})")
 
 
 def _summary(snap: dict) -> None:

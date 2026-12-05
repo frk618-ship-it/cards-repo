@@ -13,6 +13,7 @@ import pandas as pd
 
 from .config import Config, Market
 from .indicators import crossed_up, kd, macd, rsi, sma
+from .levels import levels
 
 FINANCIAL_SECTORS = {"Financial Services", "Financial"}
 # Leverage / liquidity ratios mean something else for banks and insurers.
@@ -91,6 +92,9 @@ def technical(df: pd.DataFrame, bench_close: pd.Series | None, spec: dict[str, d
     k, d = kd(high, low, close)
     kv, dv = _last(k), _last(d)
     hi52 = float(high.iloc[-252:].max())
+    prev = close.shift(1)
+    tr = pd.concat([high - low, (high - prev).abs(), (low - prev).abs()], axis=1).max(axis=1)
+    atr = _last(tr.ewm(alpha=1 / 14, adjust=False, min_periods=14).mean())   # Wilder ATR(14)
     off_high = 1 - price / hi52 if hi52 > 0 else None
     v5, v60 = float(vol.iloc[-5:].mean()), float(vol.iloc[-60:].mean())
     vol_ratio = v5 / v60 if v60 > 0 else None
@@ -148,6 +152,8 @@ def technical(df: pd.DataFrame, bench_close: pd.Series | None, spec: dict[str, d
         "ma20": ma[20], "ma60": ma[60], "ma120": ma[120], "ma240": ma[240],
         "rsi": r, "k": kv, "d": dv, "macd_hist": h0,
         "off_52w_high": off_high,
+        "high_52w": hi52,
+        "atr": atr,
         "vol_ratio": vol_ratio,
         "avg_turnover": turnover,
     }
@@ -317,6 +323,7 @@ def screen_market(market: Market, prices: dict[str, pd.DataFrame], infos: dict[s
             row["chip"] = ch
         row["score"] = composite(scores, market.weights)
         row["excluded"] = check_filters(tech, fund, market, cfg.filters)
+        row["levels"] = levels(tech.get("metrics") or {}, market.key)
         rows.append(row)
     rows.sort(key=lambda r: (r["score"] is not None, r["score"] or 0), reverse=True)
     picks = [r["symbol"] for r in rows
