@@ -143,6 +143,8 @@ function technical(bars, benchClose, spec) {
   const [K, D] = kd(high, low, close);
   const kv = lastv(K), dv = lastv(D);
   const hi52 = Math.max(...high.slice(-252));
+  const tr = close.map((c, i) => i ? Math.max(high[i] - low[i], Math.abs(high[i] - close[i - 1]), Math.abs(low[i] - close[i - 1])) : high[i] - low[i]);
+  const atr = lastv(ewm(tr, 1 / 14, 14));                     // Wilder ATR(14)
   const offHigh = hi52 > 0 ? 1 - price / hi52 : null;
   const v5 = mean(vol.slice(-5)), v60 = mean(vol.slice(-60));
   const volRatio = v60 > 0 ? v5 / v60 : null;
@@ -177,7 +179,7 @@ function technical(bars, benchClose, spec) {
   out.metrics = {
     price: round(price, 2), change_1d: ret(close, 1), ret_1m: ret(close, 21), ret_3m: ret(close, 63), ret_6m: ret126,
     rel_3m: rel, ma20: ma[20], ma60: ma[60], ma120: ma[120], ma240: ma[240],
-    rsi: r, k: kv, d: dv, macd_hist: h0, off_52w_high: offHigh, vol_ratio: volRatio, avg_turnover: turn,
+    rsi: r, k: kv, d: dv, macd_hist: h0, off_52w_high: offHigh, high_52w: hi52, atr, vol_ratio: volRatio, avg_turnover: turn,
   };
   const s = out.signals;
   if (checks.every(Boolean)) s.push("均線多頭排列");
@@ -189,6 +191,34 @@ function technical(bars, benchClose, spec) {
   if (r != null && r >= 80) s.push("RSI 過熱");
   if (rel != null && rel >= 0.10) s.push("強於大盤");
   return out;
+}
+
+/* ------------------------------------------------------------ 進出場點位(對應 levels.py) */
+
+function tick(p, market) {
+  if (market !== "tw") return 0.01;
+  for (const [lim, t] of [[10, 0.01], [50, 0.05], [100, 0.1], [500, 0.5], [1000, 1]]) if (p < lim) return t;
+  return 5;
+}
+function roundPrice(v, market, mode = "near") {
+  const t = tick(v, market), x = v / t;
+  const n = mode === "down" ? Math.floor(x + 1e-9) : mode === "up" ? Math.ceil(x - 1e-9) : Math.round(x);
+  return Math.round(n * t * 100) / 100;
+}
+function levels(m, market) {
+  const {price: p, ma20, ma60, atr} = m || {};
+  if ([p, ma20, ma60, atr].some(v => v == null) || atr <= 0) return null;
+  const lo = roundPrice(ma20 - 0.5 * atr, market, "down"), hi = roundPrice(ma20 + 0.5 * atr, market, "up");
+  const stop = roundPrice(ma20 - 2 * atr, market, "down"), target = roundPrice(ma20 + 2 * (2 * atr), market, "up");
+  const entry = roundPrice(ma20, market), hi52 = m.high_52w;
+  let status, note;
+  if (p < ma60 || ma20 < ma60) { status = "weak"; note = `趨勢偏弱(股價或月線在季線 ${roundPrice(ma60, market)} 之下),暫不建議進場`; }
+  else if (p > hi) { status = "wait"; note = `現價高於進場區間 ${((p / hi - 1) * 100).toFixed(1)}%,等待拉回`; }
+  else if (p >= lo) { status = "buy"; note = "現價位於進場區間,可分批進場"; }
+  else { status = "below"; note = "跌破月線但仍在季線之上,等站回月線再考慮"; }
+  return {entry, entry_low: lo, entry_high: hi, stop, target,
+          resistance: hi52 && entry < hi52 && hi52 < target ? roundPrice(hi52, market) : null,
+          status, note, risk_now: p > stop ? (p - stop) / p : null};
 }
 
 /* ------------------------------------------------------------ fundamental(對應 scoring.fundamental) */
@@ -524,6 +554,7 @@ async function diagnose(opts) {
   if (ch) { scores.chip = ch.score; row.chip = ch; }
   row.score = composite(scores, mc.weights);
   row.excluded = checkFilters(tech, fund, {min_avg_turnover: mc.min_avg_turnover}, cfg.filters);
+  row.levels = levels(tech.metrics, market);
   row.diagnosis = diagnoseRow(row, opts.universe, opts.marketName || mc.name, cfg.min_score,
                               {technical: mc.technical, fundamental: mc.fundamental, chip: mc.chip});
   row.date = bars[bars.length - 1].date;
@@ -531,7 +562,7 @@ async function diagnose(opts) {
   return row;
 }
 
-const LIVE = {diagnose, technical, fundamental, chip, twMetrics, usMetrics, checkFilters, composite, diagnoseRow,
+const LIVE = {diagnose, technical, levels, fundamental, chip, twMetrics, usMetrics, checkFilters, composite, diagnoseRow,
               sma, ema, rsi, macd, kd, crossedUp, adjustTW, adjustUS, dataset, RateLimited};
 if (typeof module !== "undefined" && module.exports) module.exports = LIVE;
 else root.LIVE = LIVE;

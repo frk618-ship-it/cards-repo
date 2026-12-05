@@ -93,6 +93,14 @@ def render_markdown(snap: dict) -> str:
                     f"{_pct_plain(f.get('dividend_yield'), 2)} | {'、'.join(sig) or '—'} |"
                 )
             lines.append("")
+            lv_rows = [(sym, rows[sym].get("levels")) for sym in m["picks"] if rows[sym].get("levels")]
+            if lv_rows:
+                lines += ["**建議進出場點位**(進場區間 = 月線 ± 0.5 ATR、停損 = 月線 − 2 ATR、目標 = 風險報酬比 1:2;僅供參考)", "",
+                          "| 代號 | 名稱 | 現價 | 進場區間 | 停損 | 目標 | 狀態 |", "|---|---|---:|---:|---:|---:|---|"]
+                for sym, lv in lv_rows:
+                    lines.append(f"| {sym} | {rows[sym]['name']} | {_num(rows[sym]['technical']['metrics'].get('price'), 2)} | "
+                                 f"{lv['entry_low']:g}–{lv['entry_high']:g} | {lv['stop']:g} | {lv['target']:g} | {lv['note']} |")
+                lines.append("")
             notes = [(sym, (c.get("picks") or {}).get(sym)) for sym in m["picks"]]
             if any(n for _, n in notes):
                 lines += ["**AI 點評**", ""]

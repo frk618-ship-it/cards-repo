@@ -7,5 +7,6 @@ process.stdin.on("data", d => buf += d).on("end", () => {
   const ch = L.chip(x.chips, x.bars.map(b => b.volume), x.spec.chip);
   const fund = L.fundamental(x.metrics, x.spec.fundamental, false);
   const tw = x.statements ? L.twMetrics(x.statements) : null;
-  process.stdout.write(JSON.stringify({tech, chip: ch, fund, tw}));
+  const lv = {tw: L.levels(tech.metrics, "tw"), us: L.levels(tech.metrics, "us")};
+  process.stdout.write(JSON.stringify({tech, chip: ch, fund, tw, levels: lv}));
 });

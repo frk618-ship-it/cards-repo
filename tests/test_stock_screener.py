@@ -425,3 +425,20 @@ def test_sector_ranking(tmp_path):
     assert load(tmp_path / "sectors.json")["markets"][0]["industries"][0]["good"] == 2
     page = write_site(None, tmp_path / "site", tmp_path).read_text(encoding="utf-8")
     assert '"industries":[{"name":"半導體業"' in page and "renderSectors" in page
+
+
+def test_levels_rules_and_ticks():
+    from stock_screener.levels import levels, round_price
+
+    assert round_price(1234.4, "tw") == 1235 and round_price(87.66, "tw") == 87.7 and round_price(5.123, "tw") == 5.12
+    assert round_price(312.3, "tw", "down") == 312.0 and round_price(312.3, "tw", "up") == 312.5
+    base = {"ma20": 100.0, "ma60": 90.0, "atr": 4.0, "high_52w": 110.0}
+    lv = levels({**base, "price": 101.0}, "tw")
+    assert (lv["entry_low"], lv["entry"], lv["entry_high"], lv["stop"], lv["target"]) == (98.0, 100.0, 102.0, 92.0, 116.0)
+    assert lv["status"] == "buy" and lv["resistance"] == 110.0 and abs(lv["risk_now"] - 9 / 101) < 1e-9
+    assert levels({**base, "price": 108.0}, "tw")["status"] == "wait"
+    assert levels({**base, "price": 95.0}, "tw")["status"] == "below"
+    assert levels({**base, "price": 88.0}, "tw")["status"] == "weak"
+    assert levels({**base, "ma20": 89.0, "price": 95.0}, "us")["status"] == "weak"
+    assert levels({"price": 1.0}, "tw") is None
+    assert "季線 90 之下" in levels({**base, "price": 88.0}, "tw")["note"]
