@@ -65,11 +65,11 @@ def universe(rows: list[dict], min_cap: float) -> dict[str, str]:
     return {sym: name for _, sym, name in sorted(picked, reverse=True)}          # 市值大的先更新
 
 
-def entry(info: dict, name: str, today: date) -> dict:
+def entry(info: dict, name: str, today: date, keep_name: bool = False) -> dict:
     m = fundamental_metrics(info)
     price = info.get("currentPrice") or info.get("regularMarketPrice") or info.get("previousClose")
     sector = str(info.get("sector") or "")
-    e = {"n": info.get("shortName") or name, "ln": info.get("longName") or "", "s": sector,
+    e = {"n": name if keep_name else info.get("shortName") or name, "ln": info.get("longName") or "", "s": sector,
          "i": str(info.get("industry") or ""), "f": sector in FINANCIAL_SECTORS,
          "m": {k: (round(m[k], 6) if isinstance(m.get(k), float) else m.get(k)) for k in KEEP},
          "dr": info.get("dividendRate") or info.get("trailingAnnualDividendRate"), "p": price, "d": today.isoformat()}
@@ -77,13 +77,15 @@ def entry(info: dict, name: str, today: date) -> dict:
 
 
 def refresh(path: Path, names: dict[str, str], info_fn, today: date, max_fetch: int = 300,
-            max_age_days: int = 7, deadline: float | None = None) -> dict:
-    """更新最舊(或還沒有)的 ``max_fetch`` 檔;``names``: {代號: 名稱}。不在範圍內的舊資料會移除。"""
+            max_age_days: int = 7, deadline: float | None = None, keep_name: bool = False,
+            label: str = "美股") -> dict:
+    """更新最舊(或還沒有)的 ``max_fetch`` 檔;``names``: {代號: 名稱}。不在範圍內的舊資料會移除。
+    ``keep_name``: 用 ``names`` 的名稱(台股中文名稱),不用 Yahoo 的英文簡稱。台股也用同一個函式(tw_fundamentals.json)。"""
     store = load(path)
     stocks = {s: e for s, e in store["stocks"].items() if s in names}
     age = lambda s: (today - date.fromisoformat(stocks[s]["d"])).days if s in stocks else 10 ** 6  # noqa: E731
     todo = sorted((s for s in names if age(s) >= max_age_days), key=lambda s: -age(s))[:max_fetch]
-    log.info("美股財務資料:範圍 %d 檔,已有 %d 檔,本次更新 %d 檔", len(names), len(stocks), len(todo))
+    log.info("%s財務資料:範圍 %d 檔,已有 %d 檔,本次更新 %d 檔", label, len(names), len(stocks), len(todo))
     done = 0
     for s in todo:
         if deadline and time.time() > deadline:
@@ -95,7 +97,7 @@ def refresh(path: Path, names: dict[str, str], info_fn, today: date, max_fetch: 
             log.warning("%s 失敗:%s", s, exc)
             info = {}
         if is_complete(info) or (info and s not in stocks):
-            stocks[s] = entry(info, names[s], today)
+            stocks[s] = entry(info, names[s], today, keep_name)
         elif s in stocks:
             stocks[s]["d"] = today.isoformat()       # 這次沒拿到完整資料:保留舊的,下一輪再試
         else:

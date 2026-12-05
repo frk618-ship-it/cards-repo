@@ -1,7 +1,9 @@
-name: 更新美股財務資料
-# 網頁的「個股診斷」在瀏覽器裡即時評分,但瀏覽器無法直接向 Yahoo 取資料,
-# 所以美股的財務指標由這裡每天更新到 data/stock_screener/us_fundamentals.json(市值約 50 億美元以上,
-# 每次更新最舊的一批,約一週輪完一遍),再重新發布網頁。台股資料由瀏覽器直接向 FinMind 取得,不需要這一步。
+name: 更新財務資料與產業排名
+# 1. 美股財務指標 → data/stock_screener/us_fundamentals.json(市值約 50 億美元以上):網頁「個股診斷」與產業排名用
+#    (瀏覽器無法直接向 Yahoo 取資料)。
+# 2. 台股財務指標 → data/stock_screener/tw_fundamentals.json(全部上市櫃普通股):產業排名用。
+#    兩者每次只更新最舊的一批,約一週輪完一遍。
+# 3. 產業排名 → reports/stocks/sectors.json,再重新發布網頁。
 
 on:
   schedule:
@@ -9,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       max:
-        description: "本次最多更新幾檔"
+        description: "每個市場本次最多更新幾檔財務資料"
         default: "400"
         type: string
 
@@ -25,7 +27,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 75
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
     steps:
@@ -39,14 +41,18 @@ jobs:
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
           MAX: ${{ inputs.max || '400' }}
-        run: python -m stock_screener us-fundamentals --max "$MAX" --minutes 40
+        run: |
+          python -m stock_screener us-fundamentals --max "$MAX" --minutes 20
+          python -m stock_screener tw-fundamentals --max "$MAX" --minutes 20
+      - name: Sector ranking
+        run: python -m stock_screener sectors
       - name: Commit
         id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/stock_screener/us_fundamentals.json
-          git diff --cached --quiet || git commit -m "stocks: 美股財務資料 $(TZ=Asia/Taipei date '+%F')"
+          git add data/stock_screener/us_fundamentals.json data/stock_screener/tw_fundamentals.json reports/stocks/sectors.json
+          git diff --cached --quiet || git commit -m "stocks: 財務資料與產業排名 $(TZ=Asia/Taipei date '+%F')"
           for i in 1 2 3 4; do
             git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break
             sleep $((i * 5))

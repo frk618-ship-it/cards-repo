@@ -168,6 +168,16 @@ def main(argv: list[str] | None = None) -> int:
     u.add_argument("--max", type=int, default=300, help="本次最多更新幾檔")
     u.add_argument("--minutes", type=float, default=30, help="最多執行幾分鐘")
 
+    t = sub.add_parser("tw-fundamentals", help="更新產業排名用的台股財務資料(Yahoo,每次更新最舊的一批)")
+    t.add_argument("--data-dir", default="data/stock_screener")
+    t.add_argument("--max", type=int, default=400, help="本次最多更新幾檔")
+    t.add_argument("--minutes", type=float, default=30, help="最多執行幾分鐘")
+
+    g = sub.add_parser("sectors", help="產業(類股)績優排名:台股全部上市櫃普通股、美股市值約 50 億美元以上")
+    g.add_argument("-m", "--market", nargs="+", help="只跑這些市場(tw / us),預設全部")
+    g.add_argument("-o", "--out", default="reports/stocks")
+    g.add_argument("--data-dir", default="data/stock_screener")
+
     e = sub.add_parser("explain", help="顯示單一股票在最近一次結果中的評分細節")
     e.add_argument("symbol")
     e.add_argument("-i", "--input", default="reports/stocks")
@@ -195,6 +205,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "us-fundamentals":
         return _us_fundamentals(args)
+    if args.command == "tw-fundamentals":
+        return _tw_fundamentals(args)
+    if args.command == "sectors":
+        return _sectors(args)
     if args.command == "explain":
         snap = load_latest(Path(args.input))
         if not snap:
@@ -275,6 +289,69 @@ def _us_fundamentals(args) -> int:
                     max_fetch=args.max, deadline=time.time() + args.minutes * 60)
     have = sum(1 for e in store["stocks"].values() if e.get("m"))
     print(f"美股財務資料:{have} / {len(names)} 檔有資料")
+    return 0
+
+
+def _tw_fundamentals(args) -> int:
+    import time
+
+    from .chips import FinMindSource
+    from .data import YahooSource
+    from .sectors import tw_universe
+    from .usfund import refresh
+
+    today = datetime.now(TZ).date()
+    data_dir = Path(args.data_dir)
+    members = tw_universe(load_tw_list(data_dir / "tw_stocks.json", FinMindSource().stock_list, today))
+    if not members:
+        print("取不到台股清單")
+        return 1
+    store = refresh(data_dir / "tw_fundamentals.json", {s: n for s, (n, _) in members.items()}, YahooSource().info,
+                    today, max_fetch=args.max, deadline=time.time() + args.minutes * 60, keep_name=True, label="台股")
+    have = sum(1 for e in store["stocks"].values() if e.get("m"))
+    print(f"台股財務資料:{have} / {len(members)} 檔有資料")
+    return 0
+
+
+def _sectors(args) -> int:
+    from .data import YahooSource
+    from .sectors import US_SECTORS, rank_market, save, tw_universe
+    from .usfund import load
+
+    cfg = load_config(args.config)
+    today = datetime.now(TZ).date()
+    data_dir, out = Path(args.data_dir), Path(args.out)
+    keys = [k for k in (args.market or ["tw", "us"]) if k in cfg.markets]
+    snap = load_latest(out)
+    picks = {s for m in (snap or {}).get("markets", []) for s in m.get("picks", [])}
+    members: dict[str, dict] = {}
+    stores: dict[str, dict] = {}
+    if "tw" in keys:
+        stores["tw"] = load(data_dir / "tw_fundamentals.json")["stocks"]
+        members["tw"] = {s: v for s, v in tw_universe(load_tw_list(data_dir / "tw_stocks.json", None)).items()
+                         if (stores["tw"].get(s) or {}).get("m")}
+    if "us" in keys:
+        stores["us"] = load(data_dir / "us_fundamentals.json")["stocks"]
+        members["us"] = {s: (e.get("n", s), US_SECTORS.get(e.get("s", ""), e.get("s", "")))
+                         for s, e in stores["us"].items() if e.get("m") and e.get("s")}
+    src = YahooSource()
+    result = {"date": today.isoformat(), "min_score": cfg.min_score, "markets": []}
+    for k in keys:
+        syms = list(members.get(k, {}))
+        if not syms:
+            continue
+        bench_sym = cfg.markets[k].benchmark
+        prices = src.history(syms + [bench_sym], cfg.history)
+        bench = prices.get(bench_sym)
+        res = rank_market(cfg, k, members[k], stores[k], prices,
+                          bench["Close"] if bench is not None and not bench.empty else None, picks)
+        result["markets"].append(res)
+        print(f"{res['name']}:{res['stocks']} 檔、{len(res['industries'])} 個產業;績優股 "
+              f"{sum(g['good'] for g in res['industries'])} 檔")
+    if not result["markets"]:
+        print("沒有財務資料,請先執行 tw-fundamentals / us-fundamentals")
+        return 1
+    save(out / "sectors.json", result)
     return 0
 
 

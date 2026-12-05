@@ -397,3 +397,31 @@ def test_us_fundamentals_universe_and_refresh(tmp_path):
     assert list(st) == ["BIG"] and st["BIG"]["m"]["roe"] == 0.3 and st["BIG"]["dr"] == 2
     refresh(path, names, lambda s: {}, date(2026, 12, 5))                       # 只抓還沒有的
     assert set(load(path)["stocks"]) == {"BIG", "BRK-B"} and page_list(load(path))[0] == ["BIG", "Big"]
+
+
+def test_sector_ranking(tmp_path):
+    from stock_screener.page import write_site
+    from stock_screener.sectors import load, rank_market, save, tw_universe
+
+    members = tw_universe([["2330", "台積電", "twse", "半導體業"], ["0050", "元大台灣50", "twse", "ETF"],
+                           ["6488", "環球晶", "tpex", "半導體業"], ["2454", "聯發科", "twse", "半導體業"],
+                           ["1101", "台泥", "twse", "水泥工業"], ["2603", "長榮", "twse", "電子工業"]])
+    assert set(members) == {"2330.TW", "6488.TWO", "2454.TW", "1101.TW", "2603.TW"}
+    assert members["2603.TW"][1] == "其他電子業"                    # 同一類別不同名稱會合併
+    cfg = fake_config()
+    cfg.markets["tw"] = cfg.markets.pop("x")
+    cfg.markets["tw"].key = "tw"
+    up, down = bars(UPTREND), bars(DOWNTREND)
+    prices = {"2330.TW": up, "6488.TWO": down, "2454.TW": up, "1101.TW": up}
+    good = {"m": {"roe": 0.3, "operating_margin": 0.3, "gross_margin": 0.5, "revenue_growth": 0.3, "earnings_growth": 0.3,
+                  "debt_to_equity": 20, "current_ratio": 2.5, "eps": 10}, "dr": 5}
+    store = {"2330.TW": good, "6488.TWO": {"m": {"roe": 0.01, "eps": -1}}, "2454.TW": good, "1101.TW": good}
+    res = rank_market(cfg, "tw", members, store, prices, None, picks={"2330.TW"})
+    assert [g["name"] for g in res["industries"]] == ["半導體業"]            # 水泥只有 1 檔,不足 3 檔不列出
+    top = res["industries"][0]["top"]
+    assert top[-1]["symbol"] == "6488.TWO" and top[-1]["level"] != "績優股" and top[0]["pick"] is (top[0]["symbol"] == "2330.TW")
+    assert res["industries"][0]["good"] == 2 and abs(top[0]["pe"] - top[0]["price"] / 10) < 1e-9   # 本益比用最新股價重算
+    save(tmp_path / "sectors.json", {"date": "2026-12-05", "min_score": 60, "markets": [res]})
+    assert load(tmp_path / "sectors.json")["markets"][0]["industries"][0]["good"] == 2
+    page = write_site(None, tmp_path / "site", tmp_path).read_text(encoding="utf-8")
+    assert '"industries":[{"name":"半導體業"' in page and "renderSectors" in page

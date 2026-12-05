@@ -79,6 +79,18 @@ reports/stocks/YYYY-MM-DD.md / .json、GitHub Pages
 2. **GitHub Actions**(管理者):Actions →「個股診斷」→ Run workflow,在「股票」欄輸入代號或名稱。結果會顯示在該次執行的 Summary,並存進 `reports/stocks/diagnoses.json`(網頁上的「最近診斷」);之後每天的選股排程也會自動更新這些股票的診斷。
 3. **命令列**:`python -m stock_screener diagnose 2330 聯發科 AAPL 輝達`(加 `--save` 存進網頁用的診斷紀錄,`--json` 輸出 JSON)。
 
+## 產業排名
+
+網頁「產業排名」分頁:台股全部上市櫃普通股(約 2,100 檔)、美股市值約 50 億美元以上的公司(約 1,400 檔),依產業分組排名,
+列出每個產業的績優股數量、平均分數,以及前 20 名(綜合、技術、財務分數、6 個月漲跌、ROE、本益比、殖利率、營收年增、市值)。
+點股票名稱會跳到「個股診斷」做完整的即時診斷。
+
+- 判定規則與每日選股相同(通過必要條件且綜合分數 ≥ 60 為績優股)。台股全市場的籌碼資料超過 FinMind 免費額度,所以產業排名不計籌碼面,
+  綜合分數 = 技術 35% : 財務 45%(換算為 44% : 56%)。台股產業別來自 FinMind(上市 / 上櫃同類別合併),美股用 Yahoo 的 11 個產業類別。
+- 由 workflow「更新財務資料與產業排名」(`.github/workflows/us-fundamentals.yml`)每天台灣時間 17:17 更新:先輪流更新最舊的一批
+  台股 / 美股財務資料(`tw_fundamentals.json`、`us_fundamentals.json`),再抓全部股價計算排名(`reports/stocks/sectors.json`),然後重新發布網頁。
+- 命令列:`python -m stock_screener tw-fundamentals --max 50`、`python -m stock_screener sectors`。
+
 ## 使用方式
 
 ```bash

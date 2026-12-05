@@ -97,6 +97,17 @@ footer { color: var(--muted); font-size: 12px; margin-top: 32px; }
 .diag-form input { flex: 1 1 320px; font: inherit; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
 .btn { font: inherit; font-weight: 600; padding: 10px 18px; border-radius: var(--radius); border: 0; background: var(--brand-navy); color: #fbfcfd; cursor: pointer; }
 .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); font-weight: 500; padding: 6px 12px; }
+.inds { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 0 0 20px; }
+.inds button { font: inherit; text-align: left; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-l); background: var(--surface); color: var(--ink); cursor: pointer; display: grid; gap: 2px; }
+.inds button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.inds b { font-size: 14px; } .inds span { font-size: 12px; color: var(--muted); } .inds .g { color: var(--good); font-weight: 600; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin: 0 0 12px; }
+.seg button { font: inherit; font-size: 13px; padding: 4px 14px; border: 0; background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.lv { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.lv.good { color: var(--good); background: var(--good-soft); } .lv.watch { color: var(--watch); background: var(--watch-soft); }
+.lv.bad { color: var(--bad); background: var(--bad-soft); } .lv.na { color: var(--na); background: var(--na-soft); }
+td .subname { display: block; font-size: 11px; color: var(--muted); }
 .hint { font-size: 13px; color: var(--ink-2); margin: 0 0 16px; }
 .recent { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
 .recent button { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
@@ -140,7 +151,8 @@ const TWLIST = /*__TWLIST__*/[];
 const ALIASES = /*__ALIASES__*/{};
 const REPO = /*__REPO__*/"";
 const USLIST = /*__USLIST__*/[];     // [[代號, 名稱]]:有財務資料的美股
-const CFG = /*__CONFIG__*/{};        // 評分設定(與每日選股相同)
+const CFG = /*__CONFIG__*/{};
+const SECTORS = /*__SECTORS__*/null;  // 產業排名(sectors.json)        // 評分設定(與每日選股相同)
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct = (v, d = 1, sign = true) => v == null ? "—" : (sign && v > 0 ? "+" : "") + (v * 100).toFixed(d) + "%";
@@ -163,6 +175,7 @@ function init() {
     `<span>資料日期 <b>${esc(DATA.date)}</b></span><span>門檻 <b>${s.min_score}</b> 分</span>` +
     (DATA.commentary ? `<span>AI 點評:${esc(DATA.commentary.model)}</span>` : "");
   TABS = [...DATA.markets.map(m => ({key: m.key, label: `${m.name}(${m.picks.length})`, show: () => render(m)})),
+          ...(SECTORS ? [{key: "sector", label: "產業排名", show: () => renderSectors()}] : []),
           {key: "diag", label: "個股診斷", show: () => renderDiag()}];
   app.innerHTML = `<div class="tabs" role="tablist">${TABS.map((t, i) => `<button role="tab" data-i="${i}">${esc(t.label)}</button>`).join("")}</div><div id="market"></div>`;
   app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(+b.dataset.i));
@@ -172,12 +185,15 @@ function init() {
 
 function show(i, q) {
   app.querySelectorAll(".tabs button").forEach((x, j) => x.setAttribute("aria-selected", j === i));
-  if (TABS[i].key === "diag") renderDiag(q); else TABS[i].show();
+  if (TABS[i].key === "diag") renderDiag(q);
+  else if (TABS[i].key === "sector") renderSectors(q);
+  else TABS[i].show();
 }
 
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith("diag")) return show(TABS.length - 1, h.slice(5));
+  if (h.startsWith("sector")) { const i = TABS.findIndex(t => t.key === "sector"); if (i >= 0) return show(i, h.slice(7)); }
   show(Math.max(0, TABS.findIndex(t => t.key === h)));
 }
 
@@ -273,6 +289,39 @@ function render(m) {
   });
   q.oninput = only.onchange = fill;
   fill();
+}
+
+/* ------------------------------------------------------------ 產業排名 */
+
+function renderSectors(q = "") {
+  const [mk0, ind0] = q.split("/");
+  const mk = SECTORS.markets.find(m => m.key === mk0) || SECTORS.markets[0];
+  const ind = mk.industries.find(g => g.name === ind0) || mk.industries[0];
+  const w = Object.entries(mk.weights).map(([k, v]) => `${{technical: "技術", fundamental: "財務"}[k] || k} ${Math.round(v / Object.values(mk.weights).reduce((a, b) => a + b, 0) * 100)}%`).join(" + ");
+  const good = mk.industries.reduce((s, g) => s + g.good, 0);
+  const link = g => `#sector=${encodeURIComponent(mk.key + "/" + g)}`;
+  const cap = v => v == null ? "—" : mk.key === "tw" ? num(v / 1e8, 0) + " 億" : num(v / 1e9, 1) + "B";
+  const lv = r => { const [k] = LEVEL[r.level] || LEVEL["資料不足"]; return `<span class="lv ${k}" title="${esc(r.excluded.join("、"))}">${esc(r.level)}</span>`; };
+  document.getElementById("market").innerHTML = `
+    <section><h2>產業績優排名</h2>
+      <div class="seg" role="group" aria-label="市場">${SECTORS.markets.map(m => `<button type="button" data-m="${m.key}" aria-pressed="${m === mk}">${esc(m.name)}</button>`).join("")}</div>
+      <p class="hint">${esc(mk.name)}共 ${mk.stocks.toLocaleString()} 檔、${mk.industries.length} 個${mk.key === "tw" ? "產業" : "產業類別"},其中 <b>${good}</b> 檔為績優股(通過必要條件且綜合分數 ≥ ${SECTORS.min_score})。
+        綜合分數 = ${esc(w)}${mk.key === "tw" ? "(全市場排名不計籌碼面)" : ""}。資料日期 ${esc(SECTORS.date)}。點股票名稱可做完整的即時診斷。</p>
+      <div class="inds">${mk.industries.map(g => `<button type="button" data-g="${esc(g.name)}" aria-pressed="${g === ind}"><b>${esc(g.name)}</b>
+        <span><span class="g">績優 ${g.good}</span> / ${g.count} 檔 · 平均 ${num(g.avg)} 分</span></button>`).join("")}</div>
+      ${ind ? `<h2>${esc(ind.name)}:前 ${ind.top.length} 名</h2>
+      <div class="tbl"><table><thead><tr><th>排名</th><th class="l">股票</th><th class="l">判定</th><th>綜合</th><th>技術</th><th>財務</th>
+        <th>6 個月</th><th>ROE</th><th>本益比</th><th>殖利率</th><th>營收年增</th><th>市值</th></tr></thead><tbody>
+        ${ind.top.map(r => `<tr class="${r.level === "績優股" ? "pick" : ""}"><td class="num">${r.rank}</td>
+          <td class="l"><a href="#diag=${encodeURIComponent(r.symbol.replace(/\.TWO?$/, ""))}">${esc(r.name)}</a> <span class="sym">${esc(r.symbol)}</span>${r.pick ? ' <span title="今日精選">★</span>' : ""}${r.sub ? `<span class="subname">${esc(r.sub)}</span>` : ""}</td>
+          <td class="l">${lv(r)}</td><td class="num"><b>${num(r.score)}</b></td><td class="num">${num(r.technical, 0)}</td><td class="num">${num(r.fundamental, 0)}</td>
+          <td class="num ${cls(r.ret_6m)}">${pct(r.ret_6m)}</td><td class="num">${pct(r.roe, 1, false)}</td><td class="num">${num(r.pe)}</td>
+          <td class="num">${pct(r.dividend_yield, 1, false)}</td><td class="num ${cls(r.revenue_growth)}">${pct(r.revenue_growth)}</td><td class="num">${cap(r.market_cap)}</td></tr>`).join("")}
+      </tbody></table></div>
+      <p class="meta">產業內共 ${ind.count} 檔,${ind.scored} 檔有完整分數;滑鼠移到「判定」可看未通過的條件。★ 為今日精選。</p>` : '<div class="note">尚無資料。</div>'}
+    </section>`;
+  document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { location.hash = `sector=${b.dataset.m}`; });
+  document.querySelectorAll(".inds button").forEach(b => b.onclick = () => { history.replaceState(null, "", link(b.dataset.g)); renderSectors(`${mk.key}/${b.dataset.g}`); });
 }
 
 /* ------------------------------------------------------------ 個股診斷
