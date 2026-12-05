@@ -185,6 +185,13 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("-o", "--out", default="reports/backtest")
     b.add_argument("--data-dir", default="data/stock_screener")
 
+    lb = sub.add_parser("levels-backtest", help="台股進出場點位回測:同一份選股名單,比較照點位進出與月底直接買進")
+    lb.add_argument("--start", default="2023-01-01", help="第一次評分的月份")
+    lb.add_argument("--end", default="", help="最後一個月底(預設今天)")
+    lb.add_argument("--cache", default="data/backtest_cache", help="FinMind 歷史資料快取資料夾")
+    lb.add_argument("-o", "--out", default="reports/backtest/levels")
+    lb.add_argument("--data-dir", default="data/stock_screener")
+
     e = sub.add_parser("explain", help="顯示單一股票在最近一次結果中的評分細節")
     e.add_argument("symbol")
     e.add_argument("-i", "--input", default="reports/stocks")
@@ -216,7 +223,7 @@ def main(argv: list[str] | None = None) -> int:
         return _tw_fundamentals(args)
     if args.command == "sectors":
         return _sectors(args)
-    if args.command == "backtest":
+    if args.command in ("backtest", "levels-backtest"):
         return _backtest(args)
     if args.command == "explain":
         snap = load_latest(Path(args.input))
@@ -378,11 +385,18 @@ def _backtest(args) -> int:
     prices = YahooSource().history(list(mk.stocks) + [mk.benchmark, "0050.TW"], "6y")
     tw = load_tw_list(Path(args.data_dir) / "tw_stocks.json", None)
     industries = {s[0] + (".TW" if s[2] == "twse" else ".TWO"): s[3] for s in tw if len(s) > 3}
-    res = bt.run(cfg, raw, prices, industries, args.start, args.end or today.isoformat())
+    if args.command == "levels-backtest":
+        from . import levels_backtest as lbt
+
+        res = lbt.run(cfg, raw, prices, industries, args.start, args.end or today.isoformat())
+        render = lbt.render_markdown
+    else:
+        res = bt.run(cfg, raw, prices, industries, args.start, args.end or today.isoformat())
+        render = bt.render_markdown
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "result.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
-    md = bt.render_markdown(res)
+    (out / "result.json").write_text(json.dumps(res, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+    md = render(res)
     (out / "README.md").write_text(md, encoding="utf-8")
     print(md)
     return 0
