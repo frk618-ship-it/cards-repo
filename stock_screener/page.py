@@ -14,6 +14,7 @@ from .report import history
 
 TEMPLATE = Path(__file__).with_name("template.html")
 LIVE_JS = Path(__file__).with_name("live.js")
+STATIC = Path(__file__).with_name("static")      # App(PWA)檔案:manifest、service worker、圖示
 
 
 def _js(o) -> str:
@@ -59,4 +60,6 @@ def write_site(snapshot: dict | None, out_dir: Path, reports_dir: Path | None = 
     page.write_text(render_page(snapshot, past, diagnoses, tw, aliases, repo, page_list(us_store), page_config(cfg),
                                 sectors), encoding="utf-8")
     (out_dir / "us_fundamentals.json").write_text(_js(us_store.get("stocks", {})), encoding="utf-8")
+    for f in STATIC.iterdir():
+        (out_dir / f.name).write_bytes(f.read_bytes())
     return page
