@@ -40,6 +40,8 @@ MODES = {
     "只用進場規則": {"entry": "levels", "exit": False},
     "只用出場規則": {"entry": "none", "exit": True},
     "進出場都用(完整規則)": {"entry": "levels", "exit": True},
+    "只用停損(不看季線、不賣目標)": {"entry": "none", "exit": True, "ma60": False, "target": False},
+    "排除偏弱 + 只用停損": {"entry": "skip_weak", "exit": True, "ma60": False, "target": False},
 }
 
 
@@ -74,7 +76,8 @@ def picks_for(snap: Snapshot, weights: dict, min_score: float, top_n: int) -> li
 
 
 def simulate_levels(snaps: list[Snapshot], prices: dict[str, pd.DataFrame], dates: list[pd.Timestamp],
-                    weights: dict, min_score: float, top_n: int, entry: str = "levels", exit_rules: bool = True) -> dict:
+                    weights: dict, min_score: float, top_n: int, entry: str = "levels", exit_rules: bool = True,
+                    use_ma60: bool = True, use_target: bool = True) -> dict:
     """逐日模擬。snaps[i] 在 dates[i] 收盤評分(row 需含 levels),期間到 dates[-1]。"""
     syms = sorted({r["symbol"] for s in snaps for r in s.rows})
     idx = pd.DatetimeIndex(sorted(set().union(*(prices[s].index for s in syms if s in prices))))
@@ -163,12 +166,12 @@ def simulate_levels(snaps: list[Snapshot], prices: dict[str, pd.DataFrame], date
                     if np.isnan(c.get(s, np.nan)):
                         continue
                     p = pos[s]
-                    if not p.half and h[s] >= p.target:
+                    if use_target and not p.half and h[s] >= p.target:
                         sell(s, 0.5, max(o[s], p.target) if not np.isnan(o[s]) else p.target, d, "目標價")
                         p.half, p.stop = True, max(p.stop, p.cost)
                     if s in pos and c[s] < p.stop:
                         sell(s, 1, c[s], d, "停損" if not p.half else "回到成本")
-                    elif s in pos and not np.isnan(ma60.at[d, s]) and c[s] < ma60.at[d, s]:
+                    elif use_ma60 and s in pos and not np.isnan(ma60.at[d, s]) and c[s] < ma60.at[d, s]:
                         sell(s, 1, c[s], d, "跌破季線")
         nav1 = nav(d1)
         rets.append(nav1 / nav0 - 1)
@@ -219,10 +222,16 @@ def run(cfg, raw, prices, industries, start, end, weights=None, market_key="tw",
            "weights": weights, "top_n": cfg.top_n, "min_score": cfg.min_score, "dates": labels,
            "pick_status": status.value_counts().to_dict(), "modes": {}}
     for name, m in MODES.items():
-        sim = simulate_levels(snaps, prices, dates, weights, cfg.min_score, cfg.top_n, m["entry"], m["exit"])
+        sim = simulate_levels(snaps, prices, dates, weights, cfg.min_score, cfg.top_n, m["entry"], m["exit"],
+                              m.get("ma60", True), m.get("target", True))
         r = sim.pop("returns")
         out["modes"][name] = {**m, **sim, "returns": r, "stats": stats(r), "first": stats(r[:half]),
                               "second": stats(r[half:])}
+    base = np.array(next(iter(out["modes"].values()))["returns"])
+    for m in out["modes"].values():                      # 與基準的每月報酬差:平均與 t 值
+        d = np.array(m["returns"]) - base
+        m["diff"] = float(d.mean())
+        m["t"] = float(d.mean() / (d.std(ddof=1) / np.sqrt(len(d)))) if d.std(ddof=1) > 0 else None
         log.info("%s:年化 %.1f%%", name, (out["modes"][name]["stats"].get("cagr") or 0) * 100)
     return out
 
@@ -241,13 +250,14 @@ def render_markdown(res: dict) -> str:
              f"{res['top_n']} 檔、門檻 {res['min_score']:g} 分),只比較買賣時機。規則見 `stock_screener/levels_backtest.py`。", "",
              "入選當下的點位狀態:" + "、".join(f"{name.get(k, k)} {v} 次({v / tot * 100:.0f}%)" for k, v in st.items()), "",
              "| 做法 | 年化報酬 | 年化波動 | 夏普值 | 最大回撤 | 月勝率 | 平均持股比重 | 交易次數 | 每筆平均 | 每筆勝率 | "
-             f"前 {half} 個月年化 | 後 {res['months'] - half} 個月年化 |",
-             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+             f"前 {half} 個月年化 | 後 {res['months'] - half} 個月年化 | 與基準月均差(t 值) |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for k, m in res["modes"].items():
         s = m["stats"]
         lines.append(f"| {k} | {_p(s.get('cagr'))} | {_p(s.get('vol'), 1, False)} | {s.get('sharpe') or 0:.2f} | "
                      f"{_p(s.get('max_dd'))} | {s.get('win', 0) * 100:.0f}% | {_p(m['exposure'], 0, False)} | {m['trades']} | "
-                     f"{_p(m['trade_avg'])} | {_p(m['trade_win'], 0, False)} | {_p(m['first'].get('cagr'))} | {_p(m['second'].get('cagr'))} |")
+                     f"{_p(m['trade_avg'])} | {_p(m['trade_win'], 0, False)} | {_p(m['first'].get('cagr'))} | {_p(m['second'].get('cagr'))} | "
+                     + ("—" if m.get("t") is None else f"{_p(m['diff'], 2)}({m['t']:+.2f})") + " |")
     lines += ["", "出場原因統計:", ""]
     for k, m in res["modes"].items():
         if m["reasons"]:
