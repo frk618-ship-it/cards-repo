@@ -150,6 +150,7 @@ def test_run_pipeline_picks_and_reports(tmp_path):
                       {"輝達": "NVDA"}, cfg=cfg).read_text(encoding="utf-8")
     assert '"picks":["GOOD"]' in page and "/*__" not in page
     assert '["2330","台積電","twse"' in page and 'const REPO = "me/repo"' in page
+    assert 'src="https://hits.sh/frk618-ship-it.github.io/stock-screener.svg?' in page and 'referrerpolicy="no-referrer"' in page
     assert "github_pat" not in page and "LIVE.diagnose" in page and '"min_score":60' in page   # 瀏覽器端即時診斷
     assert (tmp_path / "site" / "stocks" / "us_fundamentals.json").read_text(encoding="utf-8") == "{}"
     empty = write_site(None, tmp_path / "empty").read_text(encoding="utf-8")

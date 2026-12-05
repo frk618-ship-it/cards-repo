@@ -87,6 +87,8 @@ section { margin-bottom: 32px; }
 .hist td, .hist th { text-align: left; }
 .empty { padding: 48px 16px; text-align: center; color: var(--ink-2); }
 footer { color: var(--muted); font-size: 12px; margin-top: 32px; }
+.visits { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.visits img { height: 20px; width: auto; }
 
 /* status (diagnosis verdicts): colour + icon + label, never colour alone */
 :root { --good: #1a7f37; --good-soft: #dcefe1; --watch: #9a5b00; --watch-soft: #fbe9cf; --bad: #c0362c; --bad-soft: #f7dcd9; --na: #6b6d70; --na-soft: #eceef1; }
@@ -127,7 +129,8 @@ footer { color: var(--muted); font-size: 12px; margin-top: 32px; }
     <div><h1>台股 / 美股績優選股</h1><div class="meta" id="meta"></div></div>
   </header>
   <div id="app"></div>
-  <footer>本頁由程式依 Yahoo Finance 與 FinMind 公開資料與固定規則自動產生,僅供研究參考,不構成任何投資建議。財務資料可能有延遲或缺漏,請以公司公告為準。</footer>
+  <footer><p class="visits"><strong>瀏覽人次</strong>今日 / 累計:<img src="https://hits.sh/frk618-ship-it.github.io/stock-screener.svg?view=today-total&amp;style=flat-square&amp;label=%E7%80%8F%E8%A6%BD%E4%BA%BA%E6%AC%A1&amp;color=173c66&amp;labelColor=4d4e4f" alt="今日與累計瀏覽人次" height="20" referrerpolicy="no-referrer"></p>
+  本頁由程式依 Yahoo Finance 與 FinMind 公開資料與固定規則自動產生,僅供研究參考,不構成任何投資建議。財務資料可能有延遲或缺漏,請以公司公告為準。</footer>
 </div>
 <script>
 const DATA = /*__DATA__*/null;
