@@ -7,7 +7,7 @@ import copy
 import logging
 import os
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -178,6 +178,13 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("-o", "--out", default="reports/stocks")
     g.add_argument("--data-dir", default="data/stock_screener")
 
+    b = sub.add_parser("backtest", help="台股權重回測:比較技術 / 財務 / 籌碼不同權重組合的選股績效")
+    b.add_argument("--start", default="2023-01-01", help="第一次評分的月份")
+    b.add_argument("--end", default="", help="最後一個月底(預設今天)")
+    b.add_argument("--cache", default="data/backtest_cache", help="FinMind 歷史資料快取資料夾")
+    b.add_argument("-o", "--out", default="reports/backtest")
+    b.add_argument("--data-dir", default="data/stock_screener")
+
     e = sub.add_parser("explain", help="顯示單一股票在最近一次結果中的評分細節")
     e.add_argument("symbol")
     e.add_argument("-i", "--input", default="reports/stocks")
@@ -209,6 +216,8 @@ def main(argv: list[str] | None = None) -> int:
         return _tw_fundamentals(args)
     if args.command == "sectors":
         return _sectors(args)
+    if args.command == "backtest":
+        return _backtest(args)
     if args.command == "explain":
         snap = load_latest(Path(args.input))
         if not snap:
@@ -352,6 +361,30 @@ def _sectors(args) -> int:
         print("沒有財務資料,請先執行 tw-fundamentals / us-fundamentals")
         return 1
     save(out / "sectors.json", result)
+    return 0
+
+
+def _backtest(args) -> int:
+    import json
+
+    from . import backtest as bt
+    from .data import YahooSource
+
+    cfg = load_config(args.config)
+    today = datetime.now(TZ).date()
+    mk = cfg.markets["tw"]
+    data_start = (date.fromisoformat(args.start) - timedelta(days=600)).isoformat()   # 季報 TTM 與年增率需要前兩年
+    raw = bt.fetch_finmind([s.split(".")[0] for s in mk.stocks], Path(args.cache), data_start)
+    prices = YahooSource().history(list(mk.stocks) + [mk.benchmark, "0050.TW"], "6y")
+    tw = load_tw_list(Path(args.data_dir) / "tw_stocks.json", None)
+    industries = {s[0] + (".TW" if s[2] == "twse" else ".TWO"): s[3] for s in tw if len(s) > 3}
+    res = bt.run(cfg, raw, prices, industries, args.start, args.end or today.isoformat())
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "result.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    md = bt.render_markdown(res)
+    (out / "README.md").write_text(md, encoding="utf-8")
+    print(md)
     return 0
 
 

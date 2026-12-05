@@ -5,3 +5,4 @@ __pycache__/
 # 選股網頁的本機輸出(GitHub Pages 建置時產生)
 site/
 public/
+data/backtest_cache/
